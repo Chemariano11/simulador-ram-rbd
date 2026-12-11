@@ -262,7 +262,7 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
   <section id="tab-sens" class="page" hidden></section>
   <section id="tab-dados" class="page" hidden></section>
   <section id="tab-guia" class="page" hidden></section>
-  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.1 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
+  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.2 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
 </main>
 <div id="dlgRoot"></div>
 <div id="toastRoot"></div>
@@ -1270,6 +1270,9 @@ EX.reservaMorna = () => ({ name: "Livro M4 · PR 5.2 – reserva morna com comut
 EX.cargaComp = () => ({ name: "Livro M4 · PR 6.2 – carga compartilhada", T: 6000, n_rep: 20000, seed: 1, up_threshold: 1e-9, crews: null, crew_cost_rate: 0, loss_rate: 0,
   components: [nr("Componente 1", { type: "weibull", beta: 3, eta: 3000, gamma: 0 }), nr("Componente 2", { type: "weibull", beta: 4, eta: 4000, gamma: 0 })],
   structure: { id: "n1", type: "loadshare", k: 1, load_exp: 2, weights: [1, 1], children: [{ id: "b1", type: "block", comp: "Componente 1" }, { id: "b2", type: "block", comp: "Componente 2" }] }, spares: [], ccf: [] });
+EX.cargaExp = () => ({ name: "Livro M4 · PR 6.1 – duas bombas dividem a vazão (exponencial)", T: 8760, n_rep: 20000, seed: 1, up_threshold: 1e-9, crews: null, crew_cost_rate: 0, loss_rate: 0,
+  components: [nr("Bomba 1", { type: "exp", mean: 10000 / 3 }), nr("Bomba 2", { type: "exp", mean: 10000 / 3 })],   // vida em carga plena: λ = 3·10⁻⁴/h
+  structure: { id: "n1", type: "loadshare", k: 1, load_exp: Math.log2(3), weights: [1, 1], children: [{ id: "b1", type: "block", comp: "Bomba 1" }, { id: "b2", type: "block", comp: "Bomba 2" }] }, spares: [], ccf: [] });   // meia carga: (1/2)^n = 1/3
 EX.estacaoManual = () => { const W = (b, e) => ({ type: "weibull", beta: b, eta: e, gamma: 0 }), LN = (m) => ({ type: "lognormal", mu: Math.log(m), sigma: 0.5 });
   const c = (n, f, r) => ({ name: n, failure: f, repair: LN(r), pm: null, degradation: null, spare: null, logistic_delay: null, cm_cost: 0 });
   const tr = i => ({ id: "t" + i, type: "series", children: ["M", "B", "V"].map(x => ({ id: "b" + x + i, type: "block", comp: x + i })) });
@@ -1306,7 +1309,7 @@ d "Ramo 2 falha" = OU(Motor 2, Bomba 2, Válvula de retenção 2, Ramo 2 em manu
 const EX_LIST = [["estacao", "Estação de bombeamento (completo)"], ["livroSerie", "Livro 2 · Bombas em série"], ["livroParalelo", "Livro 2 · Bombas em paralelo"],
   ["ponte", "Ponte por cortes mínimos (Billinton Fig. 5.1)"], ["dc1", "Data center · Caso 1 (Mendonça, 2009)"], ["dc2", "Data center · Caso 2 (Mendonça, 2009)"], ["dc3", "Data center · Caso 3 (Mendonça, 2009)"], ["billinton", "Billinton & Allan · Exemplo 11.3"], ["umaEquipe", "Paralelo com uma equipe"], ["standby", "Standby frio"], ["idade", "Preventiva por idade"],
   ["normalSerie", "v2.4 · Série com normal (Livro M4)"], ["reservaMorna", "v2.4 · Reserva morna e comutador (Livro M4)"],
-  ["cargaComp", "v2.4 · Carga compartilhada (Livro M4)"], ["estacaoManual", "v2.4 · Estação com partida manual (Livro M4)"], ...EX_LIST_25, ["aula_missao", "v2.6 · Estação – missão de 1 ano sem reparo (Livros M1–M3)"], ["aula_reparavel", "v2.6 · Estação reparável, 5 anos, uma equipe (Livros M4–M5)"], ["fta_estacao", "v2.7 · Árvore de falhas – estação, PR 5.4, 5.5 e 6.1 (Livro M3)"], ["fta_fcc", "v2.7 · Árvore de falhas – causa comum nas bombas, PR 7.1 (Livro M3)"], ["fta_manut", "v2.7 · Árvore de falhas – bomba em manutenção, PR 7.2 (Livro M3)"]];
+  ["cargaComp", "v2.4 · Carga compartilhada (Livro M4)"], ["cargaExp", "v2.4 · Carga compartilhada exponencial, PR 6.1 (Livro M4)"], ["estacaoManual", "v2.4 · Estação com partida manual (Livro M4)"], ...EX_LIST_25, ["aula_missao", "v2.6 · Estação – missão de 1 ano sem reparo (Livros M1–M3)"], ["aula_reparavel", "v2.6 · Estação reparável, 5 anos, uma equipe (Livros M4–M5)"], ["fta_estacao", "v2.7 · Árvore de falhas – estação, PR 5.4, 5.5 e 6.1 (Livro M3)"], ["fta_fcc", "v2.7 · Árvore de falhas – causa comum nas bombas, PR 7.1 (Livro M3)"], ["fta_manut", "v2.7 · Árvore de falhas – bomba em manutenção, PR 7.2 (Livro M3)"]];
 
 // ============================ estado ============================
 let model, results = null, resultsStale = false, undoStack = [], curTab = "estrutura";

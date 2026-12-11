@@ -57,6 +57,7 @@ a{color:var(--accent)}
 .brand small{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;margin-bottom:-1px}
+@media (min-width:641px){.tabs{flex-wrap:wrap;overflow-x:visible}}
 .tab{appearance:none;border:1px solid transparent;border-bottom:none;background:none;color:var(--ink-2);font:500 14px var(--f-body);
   padding:8px 14px;border-radius:var(--r) var(--r) 0 0;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .tab .n{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
@@ -261,7 +262,7 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
   <section id="tab-sens" class="page" hidden></section>
   <section id="tab-dados" class="page" hidden></section>
   <section id="tab-guia" class="page" hidden></section>
-  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.0 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
+  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.1 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
 </main>
 <div id="dlgRoot"></div>
 <div id="toastRoot"></div>
@@ -2287,6 +2288,7 @@ const CNT_LABEL = { falhas_comp: "Falhas de componentes", CM: "Corretivas execut
 const DL_LABEL = { mobilizacao: "Mobilização", espera_peca: "Espera por peça", espera_equipe: "Espera por equipe", reparo: "Reparo ativo" };
 function levelLabel(k) { k = +k; return k >= 0.9995 ? "Pleno (100 %)" : k <= 0 ? "Parado (0 %)" : `Degradado (${fmt(100 * k, 0)} %)`; }
 function levelColor(k) { k = +k; return k >= 0.9995 ? "var(--good)" : k <= 0 ? "var(--crit)" : "var(--warn)"; }
+function noRepairModel() { return model.components.length > 0 && model.components.every(c => !c.repair); }
 function renderResults(area) {
   const r = results, T = r.T; area.innerHTML = "";
   const yearsF = T / 8760;
@@ -2296,7 +2298,11 @@ function renderResults(area) {
     tile("Disponibilidade equivalente", pct(r.perf_mean, 3), "média do desempenho, conta a capacidade degradada"),
     tile("Confiabilidade no horizonte", pct(r.R_t[r.R_t.length - 1], 2), `R(${fmtAuto(T)} h): nenhuma parada não planejada`),
     tile("Paradas não planejadas", fmt(r.sys_failures, 2), `no horizonte · ${fmt(r.sys_failures / yearsF, 2)} por ano · planejadas: ${fmt(r.sys_stops_planned, 2)}`),
-    tile("MTBF do sistema", r.MTBF_op === Infinity ? "sem falhas" : fmtAuto(r.MTBF_op) + " h", "tempo disponível ÷ paradas não planejadas"),
+    noRepairModel()
+      ? (r.R_t[r.R_t.length - 1] > 0
+          ? tile("MTTF do sistema", "> " + fmtAuto(r.MTTFF) + " h", `${pct(r.R_t[r.R_t.length - 1], 1)} das histórias ainda operam no horizonte; aumente o horizonte até R ≈ 0 para ler o MTTF`)
+          : tile("MTTF do sistema", fmtAuto(r.MTTFF) + " h", "sem reparo: ∫R(t)dt, todas as histórias falharam antes do horizonte"))
+      : tile("MTBF do sistema", r.MTBF_op === Infinity ? "sem falhas" : fmtAuto(r.MTBF_op) + " h", "tempo disponível ÷ paradas não planejadas"),
     tile("Tempo médio por parada", (r.sys_failures + r.sys_stops_planned) ? fmtH(r.MTTR_sys) : "—", "planejadas e não planejadas, com esperas"),
     tile("Custo por hora", money(r.cost_rate), `IC 95 %: ${money(r.cost_rate_ci[0])} a ${money(r.cost_rate_ci[1])}`),
     tile("Custo no horizonte", money(r.cost_rate * T), `≈ ${money(r.cost_rate * 8760)} por ano`));
@@ -2309,7 +2315,10 @@ function renderResults(area) {
   if (hasDegradation()) ser.push({ name: "Desempenho médio", y: r.perf_t, color: "var(--s3)", dash: true });
   charts.append(h("div", { class: "chart-card" }, h("h3", null, "Disponibilidade e confiabilidade ao longo do tempo"),
     h("div", { class: "legend" }, ser.map(s => h("span", null, h("i", { style: `background:${s.color}` }), s.name))), c1,
-    h("p", { class: "cap" }, "A(t): fração das histórias com o sistema disponível no instante t. R(t): fração que ainda não teve parada não planejada até t (paradas só por preventiva ou preditiva não contam como falha).")));
+    h("p", { class: "cap" }, "A(t): fração das histórias com o sistema disponível no instante t. R(t): fração que ainda não teve parada não planejada até t (paradas só por preventiva ou preditiva não contam como falha)."),
+    r.A_t.every((a, i) => Math.abs(a - r.R_t[i]) < 1e-12)
+      ? h("div", { class: "banner info", style: "margin-top:8px" }, "As duas curvas coincidem. Sem reparo, o sistema que falhou continua falhado: estar disponível em t é o mesmo que não ter falhado até t, e A(t) = R(t). Marque Reparável nos componentes (aba Componentes) para ver a diferença.")
+      : null));
   // tempo por nível
   const c2 = h("div");
   charts.append(h("div", { class: "chart-card" }, h("h3", null, "Tempo por estado do sistema"), c2,
@@ -2398,7 +2407,7 @@ function copyCSV() {
   const r = results; const L = [];
   L.push("indicador;valor"); L.push(`disponibilidade_media;${r.A_mean}`); L.push(`disp_IC95_inf;${r.A_ci[0]}`); L.push(`disp_IC95_sup;${r.A_ci[1]}`);
   L.push(`disponibilidade_equivalente;${r.perf_mean}`); L.push(`R_horizonte;${r.R_t.at(-1)}`); L.push(`paradas_nao_planejadas;${r.sys_failures}`); L.push(`paradas_planejadas;${r.sys_stops_planned}`);
-  L.push(`MTBF_sistema_h;${r.MTBF_op}`); L.push(`tempo_medio_por_parada_h;${r.MTTR_sys}`); L.push(`custo_por_hora;${r.cost_rate}`);
+  L.push(`MTBF_sistema_h;${r.MTBF_op}`); L.push(`MTTF_restrito_ao_horizonte_h;${r.MTTFF}`); L.push(`tempo_medio_por_parada_h;${r.MTTR_sys}`); L.push(`custo_por_hora;${r.cost_rate}`);
   for (const [k, v] of Object.entries(r.costs)) L.push(`custo_${k};${v}`); for (const [k, v] of Object.entries(r.counts)) L.push(`eventos_${k};${v}`);
   for (const [k, v] of Object.entries(r.downtime_share)) L.push(`criticidade_${k};${v}`);
   L.push(""); L.push("t_h;A_t;R_t;desempenho_t;N_sistema_t;N_componentes_t"); r.t_grid.forEach((t, i) => L.push(`${t};${r.A_t[i]};${r.R_t[i]};${r.perf_t[i]};${r.N_sys_t[i]};${r.N_comp_t[i]}`));

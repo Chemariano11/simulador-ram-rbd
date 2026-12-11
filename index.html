@@ -210,6 +210,11 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
 .dlg textarea.plain{font-family:var(--f-body);font-size:14px}
 .relato{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .relato .meta{font-size:12px;color:var(--muted)}
+/* árvore de falhas (v2.7) */
+.ft-gate{fill:var(--surface-2);stroke:var(--ink-2);stroke-width:1.2}
+.ft-tag{fill:var(--accent)!important;font:600 10.5px var(--f-mono)!important}
+.ft-q{fill:var(--ink-2);font:500 10.5px var(--f-mono)}
+#tab-fta details summary{color:var(--ink)}
 </style>
 
 <header class="top">
@@ -237,11 +242,12 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
     <nav class="tabs" role="tablist" aria-label="Etapas">
       <button class="tab" role="tab" data-tab="estrutura" aria-selected="true" data-tip="Comece por um exemplo ou por Novo modelo (definido pelo usuário) e monte o diagrama de blocos (RBD): série, paralelo, k-de-n, reserva em espera (fria, morna ou quente, com comutador), carga compartilhada e conjuntos mínimos de corte. Inclui a análise dos cortes mínimos pelo método de Billinton & Allan."><span class="n">1</span>Estrutura<span class="info" aria-hidden="true">i</span></button>
       <button class="tab" role="tab" data-tab="componentes" data-tip="Para cada bloco: distribuição do tempo até a falha e do reparo, preventiva, degradação (intervalo P-F), mobilização, sobressalente e custos."><span class="n">2</span>Componentes<span class="info" aria-hidden="true">i</span></button>
-      <button class="tab" role="tab" data-tab="recursos" data-tip="Recursos compartilhados: número de equipes, custos gerais, estoques de sobressalentes e grupos de falha de causa comum (fator β_FCC)."><span class="n">3</span>Manutenção e logística<span class="info" aria-hidden="true">i</span></button>
-      <button class="tab" role="tab" data-tab="simular" data-tip="Defina horizonte, replicações e critério de disponibilidade; execute a simulação e leia indicadores, gráficos, criticidade e custos."><span class="n">4</span>Simular e resultados<span class="info" aria-hidden="true">i</span></button>
-      <button class="tab" role="tab" data-tab="sens" data-tip="Varie um parâmetro (intervalo de preventiva, inspeção, estoque, equipes) e encontre o ponto de menor custo."><span class="n">5</span>Sensibilidade<span class="info" aria-hidden="true">i</span></button>
-      <button class="tab" role="tab" data-tab="dados" data-tip="Dados de campo de sistemas reparáveis: cole os instantes de falha, ajuste o modelo de Crow-AMSAA, aplique os testes de tendência e veja a sensibilidade à origem do tempo (versão 2.6)."><span class="n">6</span>Dados de campo<span class="info" aria-hidden="true">i</span></button>
-      <button class="tab" role="tab" data-tab="guia" data-tip="Tutorial passo a passo, tutoriais dos recursos das versões 2.4 a 2.6, premissas, validação contra soluções analíticas, referências e relatos recebidos.">Tutorial e validação<span class="info" aria-hidden="true">i</span></button>
+      <button class="tab" role="tab" data-tab="fta" data-tip="Árvore de falhas gerada do RBD ou escrita à mão (causas, modos de falha, causa comum, eventos casa): cortes mínimos pelo MOCUS passo a passo, probabilidade do evento topo por cinco métodos, as cinco medidas de importância (Birnbaum, criticidade, Fussell-Vesely, RAW e RRW) e Q_T(t) (versão 2.7)."><span class="n">3</span>Árvore de falhas<span class="info" aria-hidden="true">i</span></button>
+      <button class="tab" role="tab" data-tab="recursos" data-tip="Recursos compartilhados: número de equipes, custos gerais, estoques de sobressalentes e grupos de falha de causa comum (fator β_FCC)."><span class="n">4</span>Manutenção e logística<span class="info" aria-hidden="true">i</span></button>
+      <button class="tab" role="tab" data-tab="simular" data-tip="Defina horizonte, replicações e critério de disponibilidade; execute a simulação e leia indicadores, gráficos, criticidade e custos."><span class="n">5</span>Simular e resultados<span class="info" aria-hidden="true">i</span></button>
+      <button class="tab" role="tab" data-tab="sens" data-tip="Varie um parâmetro (intervalo de preventiva, inspeção, estoque, equipes) e encontre o ponto de menor custo."><span class="n">6</span>Sensibilidade<span class="info" aria-hidden="true">i</span></button>
+      <button class="tab" role="tab" data-tab="dados" data-tip="Dados de campo de sistemas reparáveis: cole os instantes de falha, ajuste o modelo de Crow-AMSAA, aplique os testes de tendência e veja a sensibilidade à origem do tempo (versão 2.6)."><span class="n">7</span>Dados de campo<span class="info" aria-hidden="true">i</span></button>
+      <button class="tab" role="tab" data-tab="guia" data-tip="Tutorial passo a passo, tutoriais dos recursos das versões 2.4 a 2.7, premissas, validação contra soluções analíticas, referências e relatos recebidos.">Tutorial e validação<span class="info" aria-hidden="true">i</span></button>
     </nav>
   </div>
 </header>
@@ -249,12 +255,13 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
 <main class="wrap">
   <section id="tab-estrutura" class="page"></section>
   <section id="tab-componentes" class="page" hidden></section>
+  <section id="tab-fta" class="page" hidden></section>
   <section id="tab-recursos" class="page" hidden></section>
   <section id="tab-simular" class="page" hidden></section>
   <section id="tab-sens" class="page" hidden></section>
   <section id="tab-dados" class="page" hidden></section>
   <section id="tab-guia" class="page" hidden></section>
-  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.6.4 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
+  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.0 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
 </main>
 <div id="dlgRoot"></div>
 <div id="toastRoot"></div>
@@ -834,6 +841,253 @@ function RAMEngineFactory() {
 const E = RAMEngineFactory();
 const VALIDATION = [{"caso":"1","nome":"Série Weibull3p+exp, R(300)","sim":0.6296,"ref":0.631283645506926,"ci":[0.6229071834339197,0.6362928165660804],"ok":true},{"caso":"2","nome":"Paralelo Weibull3p+exp, R(300)","sim":0.96185,"ref":0.9616783641410033,"ci":[0.9591951375843182,0.9645048624156818],"ok":true},{"caso":"4","nome":"Standby frio, R(1000)","sim":0.73355,"ref":0.7357588823428847,"ci":[0.7274227754511688,0.7396772245488312],"ok":true},{"caso":"5","nome":"Standby frio chave p=0,9, R(1000)","sim":0.6988,"ref":0.6989709382257404,"ci":[0.6924416415794011,0.7051583584205988],"ok":true},{"caso":"6a","nome":"Paralelo reparável, 2 equipes, A∞","sim":0.9918227470033644,"ref":0.9917355371900827,"ci":[0.9916525165765132,0.9919929774302155],"ok":true},{"caso":"6b","nome":"Paralelo reparável, 1 equipe (CTMC), A∞","sim":0.9833181089709253,"ref":0.9836065573770492,"ci":[0.982983590320278,0.9836526276215726],"ok":true},{"caso":"7","nome":"Ponte por cortes mínimos, A∞ (Eq. 7 librbd)","sim":0.9968765423466402,"ref":0.9969384017474071,"ci":[0.9967164647856762,0.9970366199076043],"ok":true},{"caso":"8a","nome":"Substituição por idade, A∞","sim":0.9663562500000001,"ref":0.9665338344717125,"ci":[0.9657662024957796,0.9669462975042207],"ok":true},{"caso":"8b","nome":"Substituição por idade, custo/h","sim":3.3643750000000003,"ref":3.3466165528287517,"ci":[3.3053702495779502,3.4233797504220504],"ok":true},{"caso":"9","nome":"Causa comum (fator β_FCC), paralelo, R(1000)","sim":0.5881,"ref":0.5861902631202495,"ci":[0.5812787721082491,0.5949212278917508],"ok":true},{"caso":"10a","nome":"Logística, estoque S=0, A∞","sim":0.853303643623228,"ref":0.8532423208191127,"ci":[0.8511279161551886,0.8554793710912674],"ok":true},{"caso":"10b","nome":"Logística, estoque S=1, A∞","sim":0.9668216975166624,"ref":0.9666737080588744,"ci":[0.9662842573668761,0.9673591376664487],"ok":true},{"caso":"11","nome":"MVRBD paralelo: P(pleno)","sim":0.7943166666666667,"ref":0.7964290602758508,"ci":[0.7910823924790193,0.797550940854314],"ok":true},{"caso":"11","nome":"MVRBD paralelo: P(pleno ou degradado)","sim":0.9594666666666667,"ref":0.9585588724998269,"ci":[0.9578886864579563,0.961044646875377],"ok":true},{"caso":"11","nome":"MVRBD série: P(pleno)","sim":0.30111666666666664,"ref":0.3011942119122022,"ci":[0.2974459557355143,0.304787377597819],"ok":true},{"caso":"11","nome":"MVRBD série: P(pleno ou degradado)","sim":0.6359166666666667,"ref":0.634299248051875,"ci":[0.6320664874154523,0.639766845917881],"ok":true},{"caso":"12","nome":"CBM contínuo, p_detecção=1","sim":0.9802249999999999,"ref":0.9803921568627451,"ci":[0.9798760826217539,0.980573917378246],"ok":true},{"caso":"12","nome":"CBM contínuo, p_detecção=0.7","sim":0.97238375,"ref":0.9726156751652503,"ci":[0.9717893665632621,0.9729781334367379],"ok":true},{"caso":"13","nome":"Billinton Ex. 5.2: Q_s da ponte (exato 0,00020195)","sim":0.00019499999999994522,"ref":0.00020195,"ci":[0.00017564843774828462,0.0002143515622516058],"ok":true},{"caso":"13b","nome":"Billinton Eq. 5.7: limite superior ΣP(C_i) = 0,000202","sim":0.00020200000000000036,"ref":0.000202,"ci":[0.00020200000000000036,0.00020200000000000036],"ok":true},{"caso":"14","nome":"Billinton Tab. 11.1: λs = 2,28·10⁻⁵ f/ano; rs = 10 h; Us = 2,28·10⁻⁴ h/ano","sim":0.00002283300494151498,"ref":0.0000228,"ci":[0.00002283300494151498,0.00002283300494151498],"ok":true,"analitico":true},{"caso":"15a","nome":"Data center Caso 1: MTTF (APC 128.665 h)","sim":128668.66531993465,"ref":128665,"ci":[128668.66531993465,128668.66531993465],"ok":true,"analitico":true},{"caso":"15b","nome":"Data center Caso 1: A = 99,98498 %","sim":0.9998497769484133,"ref":0.9998498,"ci":[0.9998497769484133,0.9998497769484133],"ok":true,"analitico":true},{"caso":"15c","nome":"Data center Caso 2: MTTF (APC 145.513 h)","sim":145512.8556922082,"ref":145513,"ci":[145512.8556922082,145512.8556922082],"ok":true,"analitico":true},{"caso":"15d","nome":"Data center Caso 2: A = 99,98596 %","sim":0.9998595702837056,"ref":0.9998596,"ci":[0.9998595702837056,0.9998595702837056],"ok":true,"analitico":true},{"caso":"15e","nome":"Data center Caso 3: A = 99,9999977 %","sim":0.9999999774330348,"ref":0.999999977,"ci":[0.9999999774330348,0.9999999774330348],"ok":true,"analitico":true},{"caso": "16a", "nome": "Normal não truncada em série (Livro M4, PR 4.1), R(500)", "sim": 0.41986, "ref": 0.42026533, "ci": [0.41680103345414726, 0.42291896654585276], "ok": true}, {"caso": "16b", "nome": "Normal truncada em zero (Livro M4, Nota 4.1), R(500)", "sim": 0.42598, "ref": 0.42499789, "ci": [0.4229151149683433, 0.4290448850316568], "ok": true}, {"caso": "17a", "nome": "Reserva morna k = 0,5, comutação perfeita, R(600)", "sim": 0.63086, "ref": 0.63246239, "ci": [0.6278689882364112, 0.6338510117635887], "ok": true}, {"caso": "17b", "nome": "Reserva quente = paralelo ativo, R(600)", "sim": 0.3692, "ref": 0.37036231, "ci": [0.366208887416736, 0.37219111258326393], "ok": true}, {"caso": "17c", "nome": "Morna, p = 0,8 e vida do comutador W(3; 6000), R(600)", "sim": 0.54731, "ref": 0.54713794, "ci": [0.5442248718143353, 0.5503951281856646], "ok": true}, {"caso": "17d", "nome": "Fria, só vida do comutador W(3; 6000), R(600)", "sim": 0.85536, "ref": 0.85575123, "ci": [0.8531799083753919, 0.8575400916246081], "ok": true}, {"caso": "17e", "nome": "Transferência manual: 1ª falha igual à do modo reserva, R(500)", "sim": 0.26845, "ref": 0.26677625, "ci": [0.2657033091368776, 0.2711966908631224], "ok": true}, {"caso": "18a", "nome": "Carga compartilhada exponencial, eq. 6.1 (Livro M4, PR 6.1), R(8760)", "sim": 0.37566, "ref": 0.3758347, "ci": [0.3726583218183839, 0.3786616781816161], "ok": true}, {"caso": "18b", "nome": "Carga compartilhada Weibull 1-de-2, n = 2 (PR 6.2), R(5000)", "sim": 0.98902, "ref": 0.98874448, "ci": [0.9883741081888787, 0.9896658918111213], "ok": true}, {"caso": "18c", "nome": "Carga compartilhada Weibull 2-de-2, n = 2 (PR 6.2), R(5000)", "sim": 0.92063, "ref": 0.9213874, "ci": [0.9189545679346838, 0.9223054320653161], "ok": true}, {"caso": "19a", "nome": "Reparo mínimo (ABAO) W(2; 30 337 h): E[N(87 600 h)] = (t/η)^β (Livro M5, PR 2.1; 300 000 replicações)", "sim": 8.34018, "ref": 8.33802, "ci": [8.32984688, 8.35051312], "ok": true}, {"caso": "19b", "nome": "Renovação (AGAN) W(2; 30 337 h): função de renovação M(87 600 h) (Livro M5, PR 2.1)", "sim": 2.9008, "ref": 2.89484, "ci": [2.88587, 2.91573], "ok": true}, {"caso": "20", "nome": "Preventiva imperfeita (Kijima II, q = 0,5) com reparo mínimo: falhas em 15 anos (Livro M5, PR 5.2; 200 000 replicações)", "sim": 8.34688, "ref": 8.34844, "ci": [8.33421644, 8.35954356], "ok": true}, {"caso": "21a", "nome": "Falha oculta com teste de prova, λτ = 0,1: indisponibilidade 1 − (1 − e^{−λτ})/(λτ)", "sim": 0.0476554, "ref": 0.0483742, "ci": [0.046454, 0.0488567], "ok": true}, {"caso": "21b", "nome": "Reserva com falha oculta e sem testes: P(falhada na demanda) = k/(1 + k) (Livro M5, eq. 6.10)", "sim": 0.0911339, "ref": 0.0909091, "ci": [0.0895223, 0.0927456], "ok": true}, {"caso": "22a", "nome": "Dados de campo: Crow-AMSAA do sistema de excitação, β̂ (relatório de P&D 2023: 4,038; Livro M5, PR 8.2)", "sim": 4.038016, "ref": 4.038, "ci": [4.038016, 4.038016], "ok": true, "analitico": true}, {"caso": "22b", "nome": "Dados de campo: frota de seis bombas, β̂ agrupado = N/ΣΣ ln(T/t) (Livro M5, PR 8.1)", "sim": 1.452, "ref": 1.45198, "ci": [1.452, 1.452], "ok": true, "analitico": true}]
 
+// ============================================================================
+// Motor da árvore de falhas (FTA) — v2.7. Sem dependências; roda no navegador e no Node.
+// Notação das portas (a mesma do Livro 1 do Módulo 3):
+//   a "Vazão abaixo de 80 %" = OU(Filtro, CCM, VR, b)
+//   b = E(c, d)
+//   v = 2-de-3(X, Y, Z)        porta de votação: ocorre se 2 ou mais das 3 entradas ocorrem
+// Linhas iniciadas por # são comentários. Nomes que não são portas são eventos básicos.
+// ============================================================================
+function FTAEngineFactory() {
+  "use strict";
+  const GATE_WORDS = { "OU": "OR", "OR": "OR", "E": "AND", "AND": "AND" };
+  const ROW_LIMIT = 20000;
+
+  const clean = s => String(s).replace(/\s+/g, " ").trim();
+  const badName = s => /[=(),"]/.test(s);
+
+  /** Lê o texto das portas. Devolve { gates: {nome: {name, type, k, inputs, desc, line}}, order, top, basics }. */
+  function parse(text) {
+    const gates = {}, order = [], errors = [];
+    String(text || "").split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.replace(/\s+$/, ""); const L = i + 1;
+      const t = line.trim(); if (!t || t.startsWith("#") || t.startsWith("//")) return;
+      const m = t.match(/^([^="]+?)\s*(?:"([^"]*)")?\s*=\s*([^()]+?)\s*\((.*)\)\s*$/);
+      if (!m) { errors.push(`Linha ${L}: escreva a porta como  nome = OU(x, y)  ou  nome = E(x, y)  ou  nome = 2-de-3(x, y, z).`); return; }
+      const name = clean(m[1]), desc = m[2] ? clean(m[2]) : "", op = clean(m[3]).toUpperCase(), args = m[4];
+      if (!name || badName(name)) { errors.push(`Linha ${L}: nome de porta inválido.`); return; }
+      if (gates[name]) { errors.push(`Linha ${L}: a porta "${name}" já foi definida.`); return; }
+      const inputs = [...new Set(args.split(",").map(clean).filter(Boolean))];
+      if (inputs.some(badName)) { errors.push(`Linha ${L}: nomes de entrada não podem conter = ( ) , ou aspas.`); return; }
+      let type = GATE_WORDS[op], k = null;
+      const v = op.match(/^(\d+)\s*(?:-DE-|\/)\s*(\d+)$/);
+      if (!type && v) { type = "VOTE"; k = +v[1]; const n = +v[2];
+        if (n !== inputs.length) { errors.push(`Linha ${L}: a porta ${k}-de-${n} tem ${inputs.length} entradas; devem ser ${n}.`); return; }
+        if (!(k >= 1 && k <= n)) { errors.push(`Linha ${L}: em k-de-n, k deve estar entre 1 e n.`); return; } }
+      if (!type) { errors.push(`Linha ${L}: porta "${m[3].trim()}" desconhecida. Use OU, E ou k-de-n (ex.: 2-de-3).`); return; }
+      if (!inputs.length) { errors.push(`Linha ${L}: a porta "${name}" não tem entradas.`); return; }
+      if (inputs.includes(name)) { errors.push(`Linha ${L}: a porta "${name}" não pode ser entrada de si mesma.`); return; }
+      if (type === "VOTE" && k === 1) type = "OR";
+      if (type === "VOTE" && k === inputs.length) type = "AND";
+      gates[name] = { name, type, k: type === "VOTE" ? k : null, inputs, desc, line: L }; order.push(name);
+    });
+    if (errors.length) throw new Error(errors.join("\n"));
+    if (!order.length) throw new Error("Escreva ao menos uma porta, por exemplo:  topo = OU(A, B).");
+    const used = new Set(order.flatMap(g => gates[g].inputs));
+    const roots = order.filter(g => !used.has(g));
+    if (roots.length !== 1) throw new Error(roots.length ? `A árvore tem mais de um topo (${roots.join(", ")}). Ligue-os a uma única porta de topo.` : "A árvore tem um ciclo: alguma porta é entrada de si mesma, direta ou indiretamente.");
+    const top = roots[0];
+    // ciclos e portas inalcançáveis
+    const state = {};
+    (function visit(g, path) {
+      if (state[g] === 1) throw new Error("A árvore tem um ciclo: " + [...path, g].join(" → ") + ".");
+      if (state[g] === 2) return; state[g] = 1;
+      for (const x of gates[g].inputs) if (gates[x]) visit(x, [...path, g]);
+      state[g] = 2;
+    })(top, []);
+    const unreached = order.filter(g => !state[g]);
+    if (unreached.length) throw new Error(`Portas desligadas do topo: ${unreached.join(", ")}.`);
+    const basics = []; const seenB = new Set();
+    (function walk(g) { for (const x of gates[g].inputs) { if (gates[x]) walk(x); else if (!seenB.has(x)) { seenB.add(x); basics.push(x); } } })(top);
+    return { gates, order, top, basics };
+  }
+
+  /** Quantas vezes cada evento básico aparece na árvore expandida (eventos repetidos têm contagem > 1). */
+  function occurrences(tree) {
+    const occ = {}; tree.basics.forEach(b => occ[b] = 0);
+    (function walk(g, mult) { for (const x of tree.gates[g].inputs) { if (tree.gates[x]) walk(x, mult); else occ[x] += mult; } })(tree.top, 1);
+    return occ;
+  }
+
+  // ---------- RBD → árvore de falhas (espaço da falha) ----------
+  function letters(i) { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(97 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
+  /** Gera o texto das portas a partir da estrutura do RBD.
+   *  série → OU · paralelo e reserva → E · k-de-n e carga compartilhada (k funcionando de n) → (n−k+1)-de-n na falha
+   *  conjuntos mínimos de corte → OU de portas E. Grupos de causa comum → evento "FCC <grupo>" sob uma OU com cada membro. */
+  function fromRBD(structure, ccf, compNames) {
+    const taken = new Set(compNames || []);
+    const groups = (ccf || []).filter(g => g && g.members && g.members.length >= 2);
+    groups.forEach(g => taken.add("FCC " + g.name));
+    let idx = 0; const newName = () => { let nm; do { nm = letters(idx++); } while (taken.has(nm)); taken.add(nm); return nm; };
+    const lines = [];
+    const collapse = n => { while (n && n.children && n.children.length === 1 && n.type !== "cuts") n = n.children[0]; return n; };
+    const queue = []; // BFS para nomear a, b, c… como no livro
+    const ref = (n, desc) => {
+      n = collapse(n);
+      if (n.type === "block") return n.comp;
+      const nm = newName(); queue.push({ n, nm, desc }); return nm;
+    };
+    const ccfOf = {}; groups.forEach(g => g.members.forEach(m => (ccfOf[m] = ccfOf[m] || []).push("FCC " + g.name)));
+    const ccfGates = {};
+    const leaf = name => {
+      if (!ccfOf[name]) return name;
+      if (!ccfGates[name]) { const nm = newName(); ccfGates[name] = nm; }
+      return ccfGates[name];
+    };
+    const topName = ref(structure, "Sistema falha");
+    if (typeof topName === "string" && !queue.length) { // RBD de um só bloco
+      const nm = newName(); lines.push(`${nm} "Sistema falha" = OU(${leaf(topName)})`);
+    }
+    while (queue.length) {
+      const { n, nm, desc } = queue.shift();
+      const kids = n.children ? n.children.map(collapse) : null;
+      let op, inputs;
+      const branchDesc = (i) => `Ramo ${i + 1} falha`;
+      if (n.type === "series") { op = "OU"; inputs = kids.map((c, i) => c.type === "block" ? leaf(c.comp) : ref(c, c.type === "series" ? "Série falha" : groupDesc(c))); }
+      else if (n.type === "parallel" || n.type === "standby") { op = "E"; inputs = kids.map((c, i) => c.type === "block" ? leaf(c.comp) : ref(c, branchDesc(i))); }
+      else if (n.type === "kofn" || n.type === "loadshare") { const nn = kids.length, f = nn - n.k + 1; op = f === 1 ? "OU" : f === nn ? "E" : `${f}-de-${nn}`;
+        inputs = kids.map((c, i) => c.type === "block" ? leaf(c.comp) : ref(c, branchDesc(i))); }
+      else if (n.type === "cuts") { op = "OU"; inputs = n.cuts.map((cut, i) => {
+          if (cut.length === 1) return leaf(cut[0]);
+          const g = newName(); queue.push({ n: { type: "_and", items: cut }, nm: g, desc: `Corte C${i + 1} ocorre` }); return g; }); }
+      else if (n.type === "_and") { op = "E"; inputs = n.items.map(leaf); }
+      lines.push(`${nm} "${desc}" = ${op}(${inputs.join(", ")})`);
+    }
+    Object.entries(ccfGates).forEach(([m, g]) => lines.push(`${g} "${m} falha (independente ou causa comum)" = OU(${[m, ...ccfOf[m]].join(", ")})`));
+    return lines.join("\n");
+    function groupDesc(c) {
+      if (c.type === "parallel") return "Todos os ramos falham";
+      if (c.type === "standby") return "Principal e reservas falham";
+      if (c.type === "kofn" || c.type === "loadshare") return `${c.children.length - c.k + 1} ou mais ramos falham`;
+      if (c.type === "cuts") return "Algum corte mínimo ocorre";
+      return "Grupo falha";
+    }
+  }
+
+  // ---------- MOCUS (Fussell e Vesely), com o registro de cada passo ----------
+  function combos(arr, k) { const out = []; (function rec(i, cur) { if (cur.length === k) { out.push(cur.slice()); return; } for (let j = i; j < arr.length; j++) { cur.push(arr[j]); rec(j + 1, cur); cur.pop(); } })(0, []); return out; }
+  function mocus(tree, keepSteps = true) {
+    const { gates, top } = tree;
+    let rows = [[top]]; const steps = [{ gate: null, rows: rows.map(r => r.slice()) }];
+    for (;;) {
+      let g = null; for (const r of rows) { g = r.find(x => gates[x]); if (g) break; }
+      if (!g) break;
+      const G = gates[g], next = [];
+      for (const r of rows) {
+        const i = r.indexOf(g); if (i < 0) { next.push(r); continue; }
+        const rest = r.slice(0, i).concat(r.slice(i + 1));
+        if (G.type === "OR") G.inputs.forEach(x => next.push(insertAt(rest, i, [x])));
+        else if (G.type === "AND") next.push(insertAt(rest, i, G.inputs));
+        else combos(G.inputs, G.k).forEach(c => next.push(insertAt(rest, i, c)));
+        if (next.length > ROW_LIMIT) throw new Error(`O MOCUS passou de ${ROW_LIMIT} linhas. Simplifique a árvore ou divida-a em módulos.`);
+      }
+      rows = next;
+      if (keepSteps) steps.push({ gate: g, type: G.type, k: G.k, rows: rows.map(r => r.slice()) });
+    }
+    const raw = rows.map(r => r.slice());
+    const dedup = rows.map(r => [...new Set(r)]);
+    const nIdem = dedup.filter((r, i) => r.length < raw[i].length).length;
+    const cuts = minimize(dedup);
+    return { steps, raw, cuts, nRows: raw.length, nIdem, nAbsorbed: raw.length - cuts.length };
+    function insertAt(arr, i, xs) { return arr.slice(0, i).concat(xs, arr.slice(i)); }
+  }
+  function minimize(sets) {
+    const arr = sets.map(s => [...new Set(s)]).map((s, i) => ({ s, k: [...s].sort().join("\u0001"), i }))
+      .sort((a, b) => a.s.length - b.s.length || a.i - b.i);
+    const out = [], keys = new Set();
+    for (const { s, k } of arr) {
+      if (keys.has(k)) continue;
+      if (out.some(o => o.every(x => s.includes(x)))) continue;
+      out.push(s); keys.add(k);
+    }
+    return out;
+  }
+
+  // ---------- probabilidades ----------
+  const prodQ = (set, q) => set.reduce((p, x) => p * q[x], 1);
+  /** P(união de conjuntos) exata, eventos independentes: decomposição de Shannon (eq. 5.3) no evento mais frequente. */
+  function unionProb(sets, q, budget = 400000) {
+    const memo = new Map(); let calls = 0;
+    function U(S) {
+      if (++calls > budget) throw new Error("árvore grande demais para o cálculo exato");
+      if (!S.length) return 0;
+      // eventos certos saem dos conjuntos; conjuntos com evento impossível saem da união
+      S = S.filter(s => !s.some(x => q[x] === 0)).map(s => s.filter(x => q[x] !== 1));
+      if (!S.length) return 0;
+      if (S.some(s => !s.length)) return 1;
+      S = minimize(S);
+      const key = S.map(s => s.slice().sort().join("\u0001")).sort().join("\u0002");
+      if (memo.has(key)) return memo.get(key);
+      const cnt = {}; for (const s of S) for (const x of s) cnt[x] = (cnt[x] || 0) + 1;
+      let best = null, bc = 1; for (const x in cnt) if (cnt[x] > bc) { bc = cnt[x]; best = x; }
+      let r;
+      if (!best) r = 1 - S.reduce((p, s) => p * (1 - prodQ(s, q)), 1);
+      else {
+        const p = q[best];
+        const S1 = S.map(s => s.filter(x => x !== best));
+        const S0 = S.filter(s => !s.includes(best));
+        r = p * U(S1) + (1 - p) * U(S0);
+      }
+      memo.set(key, r); return r;
+    }
+    return U(sets.map(s => s.slice()));
+  }
+  function voteProb(ps, k) { // P(ao menos k de n ocorrem), entradas independentes
+    let dp = [1]; for (const p of ps) { const nx = new Array(dp.length + 1).fill(0); dp.forEach((v, j) => { nx[j] += v * (1 - p); nx[j + 1] += v * p; }); dp = nx; }
+    return dp.slice(k).reduce((a, b) => a + b, 0);
+  }
+  /** Cálculo porta a porta (eqs. 5.1 e 5.2), que trata todas as entradas como independentes. */
+  function gateByGate(tree, q) {
+    const memo = {};
+    const P = x => { if (!tree.gates[x]) return q[x]; if (x in memo) return memo[x]; const G = tree.gates[x], ps = G.inputs.map(P);
+      return memo[x] = G.type === "AND" ? ps.reduce((a, b) => a * b, 1) : G.type === "OR" ? 1 - ps.reduce((a, b) => a * (1 - b), 1) : voteProb(ps, G.k); };
+    return { top: P(tree.top), gates: Object.fromEntries(tree.order.map(g => [g, P(g)])) };
+  }
+  function bounds(cuts, q) {
+    const pc = cuts.map(c => prodQ(c, q));
+    const rare = pc.reduce((a, b) => a + b, 0);
+    const upper = 1 - pc.reduce((p, v) => p * (1 - v), 1);
+    let lower = null;
+    if (cuts.length <= 1500) { let s2 = 0; for (let i = 0; i < cuts.length; i++) for (let j = i + 1; j < cuts.length; j++) s2 += prodQ([...new Set(cuts[i].concat(cuts[j]))], q); lower = rare - s2; }
+    return { pc, rare, upper, lower };
+  }
+
+  /** Análise completa num instante: Q_T por todos os métodos, cortes e as cinco medidas de importância. */
+  function analyze(tree, q, opt = {}) {
+    const mc = opt.mocus || mocus(tree, false);
+    const cuts = mc.cuts;
+    const occ = occurrences(tree);
+    const repeated = tree.basics.filter(b => occ[b] > 1);
+    const sharedGates = (() => { const c = {}; tree.order.forEach(g => tree.gates[g].inputs.forEach(x => { if (tree.gates[x]) c[x] = (c[x] || 0) + 1; })); return Object.keys(c).filter(g => c[g] > 1); })();
+    const gg = gateByGate(tree, q);
+    const b = bounds(cuts, q);
+    let exact = null, exactErr = null;
+    try { exact = unionProb(cuts, q); } catch (e) { exactErr = e.message; }
+    const Q = exact ?? b.upper;
+    const imp = tree.basics.map(name => {
+      const qi = q[name];
+      const with1 = Object.assign({}, q, { [name]: 1 }), with0 = Object.assign({}, q, { [name]: 0 });
+      let Q1, Q0, fvU;
+      try { Q1 = unionProb(cuts, with1); Q0 = unionProb(cuts, with0); }
+      catch (e) { const b1 = bounds(cuts, with1), b0 = bounds(cuts, with0); Q1 = b1.upper; Q0 = b0.upper; }
+      const rest = cuts.filter(c => c.includes(name)).map(c => c.filter(x => x !== name));
+      try { fvU = rest.length ? unionProb(rest, q) : 0; } catch (e) { fvU = 1 - rest.reduce((p, c) => p * (1 - prodQ(c, q)), 1); }
+      const IB = Q1 - Q0;
+      return { name, q: qi, occ: occ[name], Q1, Q0, IB, ICR: Q > 0 ? IB * qi / Q : NaN, IFV: Q > 0 ? qi * fvU / Q : NaN,
+        RAW: Q > 0 ? Q1 / Q : NaN, RRW: Q0 > 0 ? Q / Q0 : Infinity, nCuts: rest.length };
+    });
+    return { Q, exact, exactErr, gateByGate: gg.top, gateValues: gg.gates, gbgExact: repeated.length === 0 && sharedGates.length === 0,
+      rare: b.rare, upper: b.upper, lower: b.lower, cuts, pc: b.pc, repeated, sharedGates, occ, imp, mocus: mc };
+  }
+  /** Q_T(t) numa grade de instantes. qAt(t) devolve o mapa de probabilidades no instante t. */
+  function curve(tree, cuts, qAt, ts) {
+    return ts.map(t => { const q = qAt(t), b = bounds(cuts, q); let ex = null; try { ex = unionProb(cuts, q); } catch (e) {}
+      return { t, exact: ex, upper: b.upper, rare: b.rare }; });
+  }
+  return { parse, occurrences, fromRBD, mocus, minimize, unionProb, gateByGate, bounds, analyze, curve, voteProb };
+}
+
 // ============================ utilidades ============================
 const $ = (s, r = document) => r.querySelector(s);
 function h(tag, attrs, ...kids) {
@@ -1035,10 +1289,23 @@ const EX_LIST_25 = [["m5_bombaABAO","v2.5 · Bomba com reparo mínimo (Livro M5,
 EX.aula_missao = () => ({"name": "Livros M1–M3 · Estação de bombeamento – missão de 1 ano (sem reparo)", "T": 8760, "n_rep": 50000, "seed": 1, "up_threshold": 1e-09, "crews": null, "crew_cost_rate": 0, "loss_rate": 0, "n_grid": 121, "spares": [], "ccf": [], "structure": {"type": "series", "children": [{"type": "block", "comp": "Filtro"}, {"type": "block", "comp": "CCM"}, {"type": "block", "comp": "Válvula reguladora"}, {"type": "parallel", "children": [{"type": "series", "children": [{"type": "block", "comp": "Motor 1"}, {"type": "block", "comp": "Bomba 1"}, {"type": "block", "comp": "Válvula de retenção 1"}]}, {"type": "series", "children": [{"type": "block", "comp": "Motor 2"}, {"type": "block", "comp": "Bomba 2"}, {"type": "block", "comp": "Válvula de retenção 2"}]}]}]}, "components": [{"name": "Filtro", "failure": {"type": "exp", "mean": 433605}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "CCM", "failure": {"type": "exp", "mean": 287598}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Válvula reguladora", "failure": {"type": "exp", "mean": 871613}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Motor 1", "failure": {"type": "weibull", "beta": 1.5, "eta": 63455, "gamma": 0}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Bomba 1", "failure": {"type": "weibull", "beta": 2, "eta": 30337, "gamma": 0}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Válvula de retenção 1", "failure": {"type": "exp", "mean": 871613}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Motor 2", "failure": {"type": "weibull", "beta": 1.5, "eta": 63455, "gamma": 0}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Bomba 2", "failure": {"type": "weibull", "beta": 2, "eta": 30337, "gamma": 0}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Válvula de retenção 2", "failure": {"type": "exp", "mean": 871613}, "repair": null, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}]});
 EX.aula_reparavel = () => ({"name": "Livros M4–M5 · Estação de bombeamento reparável (5 anos, uma equipe)", "T": 43800, "n_rep": 2000, "seed": 1, "up_threshold": 1e-09, "crews": 1, "crew_cost_rate": 0, "loss_rate": 0, "n_grid": 121, "spares": [], "ccf": [], "structure": {"type": "series", "children": [{"type": "block", "comp": "Filtro"}, {"type": "block", "comp": "CCM"}, {"type": "block", "comp": "Válvula reguladora"}, {"type": "parallel", "children": [{"type": "series", "children": [{"type": "block", "comp": "Motor 1"}, {"type": "block", "comp": "Bomba 1"}, {"type": "block", "comp": "Válvula de retenção 1"}]}, {"type": "series", "children": [{"type": "block", "comp": "Motor 2"}, {"type": "block", "comp": "Bomba 2"}, {"type": "block", "comp": "Válvula de retenção 2"}]}]}]}, "components": [{"name": "Filtro", "failure": {"type": "exp", "mean": 433605}, "repair": {"type": "lognormal", "mu": 1.791759, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "CCM", "failure": {"type": "exp", "mean": 287598}, "repair": {"type": "lognormal", "mu": 3.178054, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Válvula reguladora", "failure": {"type": "exp", "mean": 871613}, "repair": {"type": "lognormal", "mu": 2.079442, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Motor 1", "failure": {"type": "weibull", "beta": 1.5, "eta": 63455, "gamma": 0}, "repair": {"type": "lognormal", "mu": 3.871201, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Bomba 1", "failure": {"type": "weibull", "beta": 2, "eta": 30337, "gamma": 0}, "repair": {"type": "lognormal", "mu": 3.583519, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Válvula de retenção 1", "failure": {"type": "exp", "mean": 871613}, "repair": {"type": "lognormal", "mu": 2.079442, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Motor 2", "failure": {"type": "weibull", "beta": 1.5, "eta": 63455, "gamma": 0}, "repair": {"type": "lognormal", "mu": 3.871201, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Bomba 2", "failure": {"type": "weibull", "beta": 2, "eta": 30337, "gamma": 0}, "repair": {"type": "lognormal", "mu": 3.583519, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}, {"name": "Válvula de retenção 2", "failure": {"type": "exp", "mean": 871613}, "repair": {"type": "lognormal", "mu": 2.079442, "sigma": 0.5}, "pm": null, "degradation": null, "spare": null, "logistic_delay": null, "cm_cost": 0}]});
 EX.dc1 = () => dcModel(1); EX.dc2 = () => dcModel(2); EX.dc3 = () => dcModel(3);
+// ---------- exemplos da versão 2.7 (árvore de falhas, Livro M3) ----------
+EX.fta_estacao = () => { const m = EX.aula_missao(); m.name = "Livro M3 · Estação – árvore de falhas e importâncias (PR 5.4, 5.5 e 6.1)"; m.fta = { auto: true, t: 8760, tmax: 26280, src: {}, q: {} }; return m; };
+EX.fta_fcc = () => { const m = EX.aula_missao(); m.name = "Livro M3 · PR 7.1 – estação com causa comum nas bombas (β_FCC = 0,10)";
+  m.components.forEach(c => { if (c.name.startsWith("Bomba")) c.failure = { type: "weibull", beta: 2, eta: 32046, gamma: 0 }; });   // parcela independente: F(1 ano) = 0,9 × 0,08 = 0,072
+  m.ccf = [{ name: "Bombas", members: ["Bomba 1", "Bomba 2"], beta: 0.1, lambda_ref: 9.16915e-6, rate: 9.16915e-7 }];          // parcela comum: 1 − e^(−β·λ·8760) = 0,008
+  m.fta = { auto: true, t: 8760, tmax: null, src: {}, q: {} }; return m; };
+EX.fta_manut = () => { const m = EX.aula_missao(); m.name = "Livro M3 · PR 7.2 – motobomba 2 em manutenção (evento casa)";
+  m.fta = { auto: false, t: 8760, tmax: null, src: { "Ramo 2 em manutenção": "manual" }, q: { "Ramo 2 em manutenção": 1 },
+    text: `# Livro M3, PR 7.2: evento casa "Ramo 2 em manutenção" (q = 1 ligado; q = 0 desligado)
+a "Sistema falha" = OU(Filtro, CCM, Válvula reguladora, b)
+b "Todos os ramos falham" = E(c, d)
+c "Ramo 1 falha" = OU(Motor 1, Bomba 1, Válvula de retenção 1)
+d "Ramo 2 falha" = OU(Motor 2, Bomba 2, Válvula de retenção 2, Ramo 2 em manutenção)` }; return m; };
 const EX_LIST = [["estacao", "Estação de bombeamento (completo)"], ["livroSerie", "Livro 2 · Bombas em série"], ["livroParalelo", "Livro 2 · Bombas em paralelo"],
   ["ponte", "Ponte por cortes mínimos (Billinton Fig. 5.1)"], ["dc1", "Data center · Caso 1 (Mendonça, 2009)"], ["dc2", "Data center · Caso 2 (Mendonça, 2009)"], ["dc3", "Data center · Caso 3 (Mendonça, 2009)"], ["billinton", "Billinton & Allan · Exemplo 11.3"], ["umaEquipe", "Paralelo com uma equipe"], ["standby", "Standby frio"], ["idade", "Preventiva por idade"],
   ["normalSerie", "v2.4 · Série com normal (Livro M4)"], ["reservaMorna", "v2.4 · Reserva morna e comutador (Livro M4)"],
-  ["cargaComp", "v2.4 · Carga compartilhada (Livro M4)"], ["estacaoManual", "v2.4 · Estação com partida manual (Livro M4)"], ...EX_LIST_25, ["aula_missao", "v2.6 · Estação – missão de 1 ano sem reparo (Livros M1–M3)"], ["aula_reparavel", "v2.6 · Estação reparável, 5 anos, uma equipe (Livros M4–M5)"]];
+  ["cargaComp", "v2.4 · Carga compartilhada (Livro M4)"], ["estacaoManual", "v2.4 · Estação com partida manual (Livro M4)"], ...EX_LIST_25, ["aula_missao", "v2.6 · Estação – missão de 1 ano sem reparo (Livros M1–M3)"], ["aula_reparavel", "v2.6 · Estação reparável, 5 anos, uma equipe (Livros M4–M5)"], ["fta_estacao", "v2.7 · Árvore de falhas – estação, PR 5.4, 5.5 e 6.1 (Livro M3)"], ["fta_fcc", "v2.7 · Árvore de falhas – causa comum nas bombas, PR 7.1 (Livro M3)"], ["fta_manut", "v2.7 · Árvore de falhas – bomba em manutenção, PR 7.2 (Livro M3)"]];
 
 // ============================ estado ============================
 let model, results = null, resultsStale = false, undoStack = [], curTab = "estrutura";
@@ -1079,7 +1346,7 @@ function showTab(t) {
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"));
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "tab-" + t);
   try { localStorage.setItem("ramrbd.tab", t); } catch (e) {}
-  if (t === "estrutura") renderStructure(); if (t === "componentes") renderComponents(); if (t === "recursos") renderResources();
+  if (t === "estrutura") renderStructure(); if (t === "componentes") renderComponents(); if (t === "recursos") renderResources(); if (t === "fta") renderFTA();
   if (t === "simular") renderSim(); if (t === "sens") renderSens(); if (t === "dados") renderCampo(); if (t === "guia") renderGuide();
 }
 // Ao clicar numa aba, leva a página até o início da área correspondente,
@@ -1567,6 +1834,326 @@ function renderResources() {
     recompute();
   });
   pg.append(cc);
+}
+
+// ============================ 3. árvore de falhas (v2.7) ============================
+const FT = FTAEngineFactory();
+const FTA_EX = {
+  engate: { label: "Sistema de engate (Livro M3, PR 4.2 e 5.2)", t: null,
+    text: `# Sistema de engate (Livro M3, PR 4.2 e 5.2)
+# A: articulação trava estendida · B: atuador A trava estendido · C: controle A falha
+# D: atuador B trava estendido · E: controle B falha
+a "Engate não aciona" = OU(A, b)
+b "Nenhum atuador retrai" = E(c, d)
+c "Atuador A não retrai" = OU(B, C)
+d "Atuador B não retrai" = OU(D, E)`, q: { A: 0.01, B: 0.1, C: 0.1, D: 0.1, E: 0.1 } },
+  fig14: { label: "Árvore com evento repetido (Livro M3, Figura 14)",
+    text: `# Árvore com o evento básico 1 repetido (Livro M3, Figura 14 e seção 5.3)
+A "Evento topo" = E(B, C)
+B "Evento intermediário B" = OU(1, 2)
+C "Evento intermediário C" = OU(1, 3, 4)`, q: { 1: 0.05, 2: 0.10, 3: 0.20, 4: 0.10 } },
+  pr56: { label: "Fonte de alimentação: T = A·(B + E) + C·(D + E) (Livro M3, PR 5.6)",
+    text: `# Fonte de alimentação (Livro M3, PR 5.6): o evento E aparece nos dois ramos
+T "Fonte de alimentação falha" = OU(r1, r2)
+r1 "Ramo 1" = E(A, x)
+x = OU(B, E)
+r2 "Ramo 2" = E(C, y)
+y = OU(D, E)`, q: { A: 0.4, B: 0.3, C: 0.2, D: 0.1, E: 0.5 } },
+  voto: { label: "Votação 2-de-3: três sensores, desarme por dois (exemplo)",
+    text: `# Três transmissores com lógica de votação 2-de-3 no sucesso:
+# o sistema falha se 2 ou mais transmissores falharem
+t "Proteção não atua" = OU(Lógica, v)
+v "Dois ou mais transmissores falham" = 2-de-3(TX1, TX2, TX3)`, q: { "Lógica": 0.001, TX1: 0.05, TX2: 0.05, TX3: 0.05 } }
+};
+let ftaSort = "IFV";
+const ftaRepairable = () => model.components.some(c => c.repair);
+function ftaGenerated() { const m = engineModel(); return FT.fromRBD(m.structure, model.ccf || [], model.components.map(c => c.name)); }
+function ftaState() {
+  if (!model.fta) model.fta = { text: "", auto: true, t: ftaRepairable() ? 8760 : (+model.T || 8760), tmax: null, src: {}, q: {} };
+  const f = model.fta; f.src = f.src || {}; f.q = f.q || {}; f.genErr = null;
+  if (f.auto) { try { f.text = ftaGenerated(); } catch (e) { f.genErr = e.message; } }
+  if (!(f.t > 0)) f.t = 8760;
+  return f;
+}
+function ftaCcf(name) { return (model.ccf || []).find(g => "FCC " + g.name === name && g.members && g.members.length >= 2 && g.rate > 0); }
+function ftaKind(name) { const c = compByName(name); if (c) return c.degradation ? "deg" : "comp"; if (ftaCcf(name)) return "ccf"; return "free"; }
+function ftaSrc(f, name) { const k = ftaKind(name); if (k !== "comp" && k !== "ccf") return "manual"; return f.src[name] === "manual" ? "manual" : "dist"; }
+function ftaQ(f, name, t) {
+  if (ftaSrc(f, name) === "manual") { const v = f.q[name]; return isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.01; }
+  if (ftaKind(name) === "comp") return E.cdf(compByName(name).failure, t);
+  return 1 - Math.exp(-ftaCcf(name).rate * t);
+}
+function sig(x, n = 4) {
+  if (x === null || x === undefined || !isFinite(x)) return x === Infinity ? "∞" : "—";
+  if (x === 0) return "0"; if (x === 1) return "1";
+  if (Math.abs(x) < 1e-3) return sci(x, 2);
+  const p = Number(x.toPrecision(n)); const dec = Math.max(0, Math.min(8, n - 1 - Math.floor(Math.log10(Math.abs(p)))));
+  return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: dec }).format(p);
+}
+const sgnPct = (v, ref) => { if (!(ref > 0) || v === null || !isFinite(v)) return "—"; const d = 100 * (v / ref - 1); return Math.abs(d) < 0.05 ? "0,0 %" : (d > 0 ? "+" : "−") + fmt(Math.abs(d), 1) + " %"; };
+
+function renderFTA() {
+  const pg = $("#tab-fta"); pg.innerHTML = "";
+  const f = ftaState(); save();
+  pg.append(h("div", null, h("h2", null, "Árvore de falhas"), h("p", { class: "lead", style: "margin-top:4px" },
+    "A mesma lógica do diagrama de blocos, vista no espaço da falha (Livro do Módulo 3). A árvore é gerada da aba Estrutura e pode ser editada: acrescente causas, modos de falha, erro humano, causa comum ou eventos casa como eventos básicos. A aba obtém os cortes mínimos pelo MOCUS, calcula a probabilidade do evento topo por cinco métodos e as cinco medidas de importância e traça Q",
+    h("sub", null, "T"), "(t).")));
+  // ---------- editor ----------
+  const lines = (f.text || "").split("\n").length;
+  const ta = h("textarea", { id: "ftaText", rows: Math.min(18, Math.max(6, lines + 1)), spellcheck: "false", "aria-label": "Portas da árvore de falhas" });
+  ta.value = f.text || "";
+  const err = h("div", { class: "banner err", style: "white-space:pre-line;display:none;margin-top:8px" });
+  const apply = () => {
+    const txt = ta.value;
+    try { FT.parse(txt); } catch (e) { err.textContent = e.message; err.style.display = "flex"; return; }
+    let gen = null; try { gen = ftaGenerated(); } catch (e) {}
+    snapshot(); f.text = txt; f.auto = gen !== null && txt.trim() === gen.trim(); save(); renderFTA();
+    toast(f.auto ? "A árvore é igual à gerada do RBD e volta a acompanhá-lo." : "Árvore atualizada.", { label: "Desfazer", fn: undo });
+  };
+  const exSel = h("select", { "aria-label": "Árvores de exemplo", onchange: e => { const k = e.target.value; e.target.value = ""; if (!k) return;
+    const ex = FTA_EX[k]; snapshot(); f.text = ex.text; f.auto = false; for (const [n, v] of Object.entries(ex.q)) { f.q[n] = v; f.src[n] = "manual"; }
+    save(); renderFTA(); toast("Árvore de exemplo carregada: " + ex.label + ". O modelo do RBD não mudou.", { label: "Desfazer", fn: undo }); } },
+    h("option", { value: "" }, "Árvores de exemplo…"), Object.entries(FTA_EX).map(([k, ex]) => h("option", { value: k }, ex.label)));
+  const hasDyn = (() => { let d = false; (function w(n) { if (n.type === "standby" || n.type === "loadshare") d = true; (n.children || []).forEach(w); })(model.structure); return d; })();
+  pg.append(h("div", { class: "panel" },
+    h("div", { class: "sec-h" }, h("h3", null, "Lógica da árvore"),
+      h("span", { class: "chip" + (f.auto ? " pm" : " warnchip") }, f.auto ? "gerada do RBD · acompanha a aba Estrutura" : "editada · não acompanha mais a aba Estrutura")),
+    f.genErr ? h("div", { class: "banner warn", style: "margin-bottom:10px" }, "Não foi possível gerar a árvore a partir do RBD: " + f.genErr) : null,
+    h("div", { class: "row", style: "margin-bottom:10px;align-items:center" },
+      h("button", { class: "primary", onclick: apply }, "Aplicar o texto"),
+      h("button", { onclick: () => { snapshot(); f.auto = true; save(); renderFTA(); toast("Árvore gerada a partir do RBD.", { label: "Desfazer", fn: undo }); }, title: "Substitui o texto pela árvore equivalente ao RBD da aba Estrutura" }, "Gerar a partir do RBD"),
+      exSel),
+    ta, err,
+    h("p", { class: "hint", style: "margin-top:8px" }, "Uma porta por linha, como no livro: ", h("span", { class: "mono" }, 'a "Vazão abaixo de 80 %" = OU(Filtro, CCM, b)'), ", ",
+      h("span", { class: "mono" }, "b = E(c, d)"), " ou ", h("span", { class: "mono" }, "v = 2-de-3(X, Y, Z)"),
+      ". A descrição entre aspas é opcional. Toda entrada que não é porta é um evento básico; um nome igual ao de um componente usa a distribuição de vida dele, e ",
+      h("span", { class: "mono" }, "FCC <grupo>"), " usa o grupo de causa comum da aba Manutenção e logística. Evento casa: um evento básico com q = 1 (ligado) ou q = 0 (desligado). Linhas com # são comentários."),
+    f.auto ? h("p", { class: "hint", style: "margin-top:4px" }, "Regras da conversão: série → OU; paralelo → E; k-de-n (k funcionando) → (n − k + 1)-de-n na falha; conjuntos mínimos de corte → OU de portas E; cada membro de um grupo de causa comum → OU(membro, FCC grupo).",
+      hasDyn ? " Reserva em espera entra como E (paralelo ativo) e carga compartilhada como k-de-n, sem a dinâmica que a simulação captura." : "") : null));
+  pg.append(h("div", { id: "ftaOut", style: "display:flex;flex-direction:column;gap:18px" }));
+  ftaUpdate();
+}
+
+function ftaUpdate() {
+  const out = $("#ftaOut"); if (!out) return; out.innerHTML = "";
+  const f = model.fta;
+  let tree, mc, an;
+  try { tree = FT.parse(f.text); mc = FT.mocus(tree, true); }
+  catch (e) { out.append(h("div", { class: "banner err", style: "white-space:pre-line" }, e.message)); return; }
+  const qMap = t => Object.fromEntries(tree.basics.map(n => [n, ftaQ(f, n, t)]));
+  const q = qMap(f.t);
+  try { an = FT.analyze(tree, q, { mocus: mc }); }
+  catch (e) { out.append(h("div", { class: "banner err" }, "Falha no cálculo: " + e.message)); return; }
+  const Q = an.Q;
+
+  // ---------- diagrama ----------
+  const dg = h("div", { class: "diagram-box" });
+  try { dg.innerHTML = ftaSvg(tree, q, an); } catch (e) { dg.textContent = "Árvore grande demais para desenhar aqui (" + e.message + "). Os cálculos abaixo continuam válidos."; }
+  out.append(h("div", { class: "panel" }, h("div", { class: "sec-h" }, h("h3", null, "Diagrama da árvore"),
+      h("span", { class: "hint" }, "Círculo: evento básico, mais escuro quanto maior o Fussell-Vesely · contorno tracejado: evento repetido")), dg));
+
+  // ---------- eventos básicos ----------
+  const tIn = h("input", { type: "number", min: 0, step: "any", value: f.t, id: "ftaT", style: "width:120px", onchange: e => { const v = num(e.target.value, f.t); if (v > 0) { f.t = v; save(); ftaUpdate(); } else e.target.value = f.t; } });
+  const setT = v => () => { f.t = v; save(); ftaUpdate(); };
+  const evRows = tree.basics.map(name => {
+    const k = ftaKind(name), src = ftaSrc(f, name), c = compByName(name), g = ftaCcf(name);
+    const kindLbl = k === "comp" ? "componente" : k === "deg" ? "componente com degradação" : k === "ccf" ? "causa comum" : "evento livre";
+    const can = k === "comp" || k === "ccf";
+    const srcCell = can ? h("select", { "aria-label": "Origem de q para " + name, onchange: e => { f.src[name] = e.target.value; if (e.target.value === "manual" && !isFinite(f.q[name])) f.q[name] = +ftaQ(Object.assign({}, f, { src: { [name]: "dist" } }), name, f.t).toPrecision(4); save(); ftaUpdate(); } },
+        h("option", { value: "dist", selected: src === "dist" }, k === "ccf" ? "taxa β·λ do grupo" : "modelo de vida"), h("option", { value: "manual", selected: src === "manual" }, "valor informado"))
+      : h("span", { class: "hint" }, k === "deg" ? "informado (degradação P-F)" : "informado");
+    const qCell = src === "manual"
+      ? h("input", { type: "number", min: 0, max: 1, step: "any", value: isFinite(f.q[name]) ? f.q[name] : 0.01, style: "width:110px", "aria-label": "q de " + name,
+          onchange: e => { const v = num(e.target.value, NaN); if (v >= 0 && v <= 1) { f.q[name] = v; f.src[name] = "manual"; save(); ftaUpdate(); } else { toast("q deve estar entre 0 e 1."); e.target.value = f.q[name] ?? 0.01; } } })
+      : h("span", { class: "mono" }, sig(q[name], 4));
+    const det = src === "manual" ? (q[name] === 1 ? "evento casa ligado" : q[name] === 0 ? "evento casa desligado" : "") : k === "comp" ? distShort(c.failure) : k === "ccf" ? `β·λ = ${sci(g.rate, 3)} /h` : "";
+    return h("tr", null, h("td", null, name), h("td", { class: "hint" }, kindLbl), h("td", null, srcCell), h("td", { class: "num" }, qCell),
+      h("td", { class: "hint" }, det), h("td", { class: "num mono" }, an.occ[name] > 1 ? an.occ[name] + "×" : ""));
+  });
+  out.append(h("div", { class: "panel" },
+    h("div", { class: "sec-h" }, h("h3", null, "Probabilidades dos eventos básicos"),
+      h("div", { class: "row", style: "align-items:center" }, h("label", { class: "f", style: "flex-direction:row;align-items:center;gap:6px" }, h("span", null, "Instante t ", h("span", { class: "unit" }, "(h)")), tIn),
+        h("button", { class: "ghost", onclick: setT(8760) }, "1 ano"), h("button", { class: "ghost", onclick: setT(+model.T || 8760) }, "horizonte T do modelo"))),
+    h("div", { class: "tbl-wrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Evento básico"), h("th", null, "Tipo"), h("th", null, "Origem de q"),
+      h("th", { class: "num" }, `q em ${fmtAuto(f.t)} h`), h("th", null, "Detalhe"), h("th", { class: "num" }, "Aparece"))), h("tbody", null, evRows))),
+    h("p", { class: "hint", style: "margin-top:8px" }, "Com o modelo de vida, q = F(t): probabilidade de o componente falhar até t, sem reparo. Para itens reparáveis, informe a indisponibilidade (por exemplo, λτ); para falha na demanda, a probabilidade por demanda.",
+      ftaRepairable() ? " Este modelo tem componentes reparáveis: a árvore usa F(t), sem reparo, a menos que você informe outro valor." : "")));
+
+  // ---------- métodos ----------
+  const methRows = [
+    ["Exato", "decomposição em relação aos eventos repetidos sobre os cortes mínimos (eqs. 5.3 e 5.4)", an.exact, an.exact !== null ? "referência" : an.exactErr],
+    ["Porta a porta", "eqs. 5.1 e 5.2, de baixo para cima", an.gateByGate, an.gbgExact ? "exato: não há eventos repetidos" : `errado: ${an.repeated.length ? "evento(s) repetido(s) " + an.repeated.join(", ") : "porta repetida"}; o sinal do erro não é previsível`],
+    ["Limite superior", "1 − Π[1 − P(Cⱼ)] (eq. 5.6)", an.upper, "conservador"],
+    ["Eventos raros", "Σ P(Cⱼ) (eq. 5.5)", an.rare, an.rare > 1 ? "maior que 1: sem sentido" : Q < 0.1 ? "conservador; topo abaixo de 0,1" : "conservador; fora do domínio de validade (topo abaixo de 0,1)"],
+    ["Limite inferior", "inclusão-exclusão até o 2.º termo", an.lower, an.lower === null ? "muitos cortes" : "não conservador"]];
+  out.append(h("div", { class: "two" },
+    h("div", { class: "panel" }, h("div", { class: "sec-h" }, h("h3", null, "Probabilidade do evento topo"), h("span", { class: "hint" }, `t = ${fmtAuto(f.t)} h`)),
+      h("div", { class: "kpis", style: "grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px" },
+        h("div", { class: "kpi" }, h("span", { class: "k" }, "Q", h("sub", null, "T"), " exato"), h("span", { class: "v" }, sig(Q, 5)), h("span", { class: "s" }, an.exact === null ? "limite superior (cálculo exato indisponível)" : "probabilidade do evento topo")),
+        h("div", { class: "kpi" }, h("span", { class: "k" }, "R", h("sub", null, "S"), " = 1 − Q", h("sub", null, "T")), h("span", { class: "v" }, sig(1 - Q, 5)), h("span", { class: "s" }, "confiabilidade do sistema em t"))),
+      h("div", { class: "tbl-wrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Método"), h("th", { class: "num" }, "Q", h("sub", null, "T")), h("th", { class: "num" }, "Desvio"), h("th", null, "Leitura"))),
+        h("tbody", null, methRows.map(([m, d, v, note]) => h("tr", null, h("td", null, h("strong", null, m), h("div", { class: "hint" }, d)), h("td", { class: "num mono" }, sig(v, 5)),
+          h("td", { class: "num mono", style: "white-space:nowrap" }, m === "Exato" ? "" : sgnPct(v, an.exact)), h("td", { class: "hint" }, note)))))),
+      h("p", { class: "hint", style: "margin-top:8px" }, "Árvore coerente com eventos independentes: exato ≤ limite superior ≤ eventos raros. O limite superior trata os cortes como independentes; a soma, como mutuamente exclusivos.")),
+    ftaCutPanel(tree, mc, an)));
+
+  // ---------- importâncias ----------
+  out.append(ftaImpPanel(an));
+  // ---------- curva ----------
+  out.append(ftaCurvePanel(tree, an, qMap));
+}
+
+function ftaCutPanel(tree, mc, an) {
+  const rows = an.cuts.map((c, i) => ({ c, p: an.pc[i] })).sort((a, b) => a.c.length - b.c.length || b.p - a.p);
+  const tot = an.rare || 1, LIM = 300;
+  const tb = h("table", null, h("thead", null, h("tr", null, h("th", null, "Corte"), h("th", null, "Eventos"), h("th", { class: "num" }, "Ordem"), h("th", { class: "num" }, "P(C)"), h("th", { class: "num" }, "Parcela"), h("th", null, ""))),
+    h("tbody", null, rows.slice(0, LIM).map((r, i) => h("tr", null, h("td", { class: "mono" }, "C" + (i + 1)), h("td", null, "{" + r.c.join(", ") + "}"), h("td", { class: "num mono" }, r.c.length),
+      h("td", { class: "num mono" }, sig(r.p, 4)), h("td", { class: "num mono" }, pct(r.p / tot, 1)),
+      h("td", null, h("div", { class: "bar-track", style: "min-width:60px" }, h("div", { class: "bar-fill", style: `width:${100 * r.p / tot}%;background:var(--crit)` })))))));
+  const orders = {}; an.cuts.forEach(c => orders[c.length] = (orders[c.length] || 0) + 1);
+  // MOCUS passo a passo
+  const total = mc.steps.reduce((s, st) => s + st.rows.length, 0);
+  const typeLbl = st => st.type === "OR" ? "OU: uma linha nova por entrada" : st.type === "AND" ? "E: entradas na mesma linha" : `${st.k}-de-n: uma linha por combinação de ${st.k} entradas`;
+  const steps = total <= 600 ? mc.steps : [mc.steps[mc.steps.length - 1]];
+  const stepRow = (st, i) => {
+    const what = st.gate === null ? "início: o topo" : h("span", null, h("strong", { class: "mono" }, st.gate), h("div", { class: "hint" }, typeLbl(st)));
+    const list = h("ol", { style: "margin:0;padding-left:22px" }, st.rows.map(r => h("li", null, r.map(x => tree.gates[x] ? `[${x}]` : x).join(" · "))));
+    return h("tr", null, h("td", { class: "mono" }, String(i)), h("td", null, what), h("td", { class: "mono", style: "font-size:12px" }, list));
+  };
+  const stepTable = h("table", null, h("thead", null, h("tr", null, h("th", null, "Passo"), h("th", null, "Porta expandida"), h("th", null, "Linhas"))),
+    h("tbody", null, steps.map((st, i) => stepRow(st, total <= 600 ? i : mc.steps.length - 1))));
+  const det = h("details", { style: "margin-top:12px" },
+    h("summary", { style: "cursor:pointer;font-weight:600" }, `MOCUS passo a passo (${mc.steps.length - 1} passos, ${mc.nRows} linhas no fim)`),
+    total > 600 ? h("p", { class: "hint" }, "Tabela grande: só o último passo é mostrado.") : null,
+    h("div", { class: "tbl-wrap", style: "margin-top:8px" }, stepTable),
+    h("p", { class: "hint", style: "margin-top:6px" }, `Fim: ${mc.nRows} linhas. Idempotência (X·X = X) simplificou ${mc.nIdem} linha(s); absorção (X + X·Y = X) e repetição eliminaram ${mc.nAbsorbed}. Resultado: ${an.cuts.length} cortes mínimos. Entre colchetes, portas ainda não expandidas. Cada porta é expandida em todas as linhas em que aparece.`));
+  return h("div", { class: "panel" }, h("div", { class: "sec-h" }, h("h3", null, "Conjuntos mínimos de corte"),
+      h("span", { class: "hint" }, `${an.cuts.length} cortes · ` + Object.entries(orders).map(([o, n]) => `${n} de ordem ${o}`).join(" · "))),
+    h("div", { class: "tbl-wrap", style: "max-height:420px;overflow:auto" }, tb),
+    rows.length > LIM ? h("p", { class: "hint" }, `Mostrando os ${LIM} primeiros de ${rows.length} cortes.`) : null,
+    h("p", { class: "hint", style: "margin-top:6px" }, "Parcela: P(C) dividida pela soma das probabilidades dos cortes (eventos raros), como no PR 5.4. Com cortes sobrepostos ela superestima a parte dos cortes de ordem alta; para a fração do risco que passa por um evento, use o Fussell-Vesely."),
+    det);
+}
+
+function ftaImpPanel(an) {
+  const cols = [["IB", "Birnbaum", 3], ["ICR", "Criticidade", 3], ["IFV", "Fussell-Vesely", 3], ["RAW", "RAW", 2], ["RRW", "RRW", 3]];
+  const rows = an.imp.slice(); if (ftaSort !== "nome") rows.sort((a, b) => (isFinite(b[ftaSort]) ? b[ftaSort] : 1e300) - (isFinite(a[ftaSort]) ? a[ftaSort] : 1e300));
+  const maxFV = Math.max(1e-12, ...an.imp.map(r => r.IFV || 0));
+  const best = Object.fromEntries(cols.map(([k]) => [k, Math.max(...an.imp.map(r => isFinite(r[k]) ? r[k] : -1))]));
+  const sel = h("select", { "aria-label": "Ordenar por", onchange: e => { ftaSort = e.target.value; const p = $("#ftaImp"); if (p) p.replaceWith(ftaImpPanel(an)); } },
+    cols.map(([k, l]) => h("option", { value: k, selected: ftaSort === k }, l)), h("option", { value: "nome", selected: ftaSort === "nome" }, "ordem da árvore"));
+  const tb = h("table", null, h("thead", null, h("tr", null, h("th", null, "Evento"), h("th", { class: "num" }, "q"), h("th", { class: "num" }, "Q", h("sub", null, "T"), "(1", h("sub", null, "i"), ")"), h("th", { class: "num" }, "Q", h("sub", null, "T"), "(0", h("sub", null, "i"), ")"),
+      ...cols.map(([k, l]) => h("th", { class: "num" }, l)), h("th", null, "Fussell-Vesely"))),
+    h("tbody", null, rows.map(r => h("tr", null, h("td", null, r.name), h("td", { class: "num mono" }, sig(r.q, 4)), h("td", { class: "num mono" }, sig(r.Q1, 4)), h("td", { class: "num mono" }, sig(r.Q0, 4)),
+      ...cols.map(([k, , d]) => h("td", { class: "num mono", style: Math.abs(r[k] - best[k]) < 1e-12 ? "font-weight:600;color:var(--accent)" : null }, isFinite(r[k]) ? fmt(r[k], d) : r[k] === Infinity ? "∞" : "—")),
+      h("td", null, h("div", { class: "bar-track", style: "min-width:70px" }, h("div", { class: "bar-fill", style: `width:${100 * (r.IFV || 0) / maxFV}%;background:var(--crit)` })))))));
+  return h("div", { class: "panel", id: "ftaImp" },
+    h("div", { class: "sec-h" }, h("h3", null, "Medidas de importância"), h("label", { class: "f", style: "flex-direction:row;align-items:center;gap:6px" }, h("span", null, "Ordenar por"), sel)),
+    h("div", { class: "tbl-wrap" }, tb),
+    h("div", { class: "two", style: "margin-top:10px" },
+      h("ul", { class: "hint", style: "margin:0;padding-left:18px" },
+        h("li", null, h("strong", null, "Birnbaum: "), "I", h("sup", null, "B"), " = Q", h("sub", null, "T"), "(1", h("sub", null, "i"), ") − Q", h("sub", null, "T"), "(0", h("sub", null, "i"), "). Quanto o sistema depende do evento; é o mesmo número no RBD."),
+        h("li", null, h("strong", null, "Criticidade: "), "I", h("sup", null, "CR"), " = I", h("sup", null, "B"), "·q", h("sub", null, "i"), "/Q", h("sub", null, "T"), ". O sistema falhou: qual a chance de ter sido por ele?"),
+        h("li", null, h("strong", null, "Fussell-Vesely: "), "P(união dos cortes que contêm i)/Q", h("sub", null, "T"), ". Que fração do risco passa pelos cortes que o contêm.")),
+      h("ul", { class: "hint", style: "margin:0;padding-left:18px" },
+        h("li", null, h("strong", null, "RAW: "), "Q", h("sub", null, "T"), "(1", h("sub", null, "i"), ")/Q", h("sub", null, "T"), ". Quanto o risco sobe se ele falhar ou sair para manutenção."),
+        h("li", null, h("strong", null, "RRW: "), "Q", h("sub", null, "T"), "/Q", h("sub", null, "T"), "(0", h("sub", null, "i"), "). Quanto o risco cai se ele for perfeito."),
+        h("li", null, "Notação da FTA: 1", h("sub", null, "i"), " = evento i ocorrido (componente falhado); 0", h("sub", null, "i"), " = evento i impossível (componente perfeito). Em destaque, o maior valor de cada coluna."))));
+}
+
+function ftaCurvePanel(tree, an, qMap) {
+  const f = model.fta;
+  const tmax = f.tmax > 0 ? f.tmax : 3 * f.t;
+  const box = h("div"); const tbl = h("div", { class: "tbl-wrap", style: "margin-top:10px" });
+  const draw = () => {
+    const T = f.tmax > 0 ? f.tmax : 3 * f.t, N = 61, ts = Array.from({ length: N }, (_, i) => T * i / (N - 1));
+    const cv = FT.curve(tree, an.cuts, qMap, ts);
+    const yrs = T >= 2 * 8760, sc = yrs ? 1 / 8760 : 1;
+    lineChart(box, { x: ts.map(t => t * sc), aria: "Probabilidade do evento topo ao longo do tempo",
+      series: [{ name: "Q_T exato", y: cv.map(p => p.exact ?? NaN), color: "var(--s1)" },
+        { name: "Limite superior", y: cv.map(p => p.upper), color: "var(--s3)", dash: true },
+        { name: "Eventos raros", y: cv.map(p => p.rare), color: "var(--s2)", dash: true }],
+      yMin: 0, xLabel: yrs ? "t (anos)" : "t (h)", yFmt: (v, full) => full ? sig(v, 4) : fmt(v, v < 0.1 && v > 0 ? 3 : 2), xFmt: (v, full) => full ? fmt(v, yrs ? 2 : 0) : yrs ? fmt(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1) : fmtAuto(v) });
+    const pts = [0.25, 0.5, 1, 2, 3].map(m => m * f.t).filter(t => t <= T * 1.0000001);
+    const pv = FT.curve(tree, an.cuts, qMap, pts);
+    tbl.innerHTML = "";
+    tbl.append(h("table", null, h("thead", null, h("tr", null, h("th", { class: "num" }, "t (h)"), h("th", { class: "num" }, "Q", h("sub", null, "T"), " exato"), h("th", { class: "num" }, "R", h("sub", null, "S")),
+        h("th", { class: "num" }, "Limite superior"), h("th", { class: "num" }, "Eventos raros"), h("th", { class: "num" }, "Erro dos eventos raros"))),
+      h("tbody", null, pv.map(p => h("tr", null, h("td", { class: "num mono" }, fmtAuto(p.t)), h("td", { class: "num mono" }, sig(p.exact, 4)), h("td", { class: "num mono" }, sig(p.exact === null ? NaN : 1 - p.exact, 4)),
+        h("td", { class: "num mono" }, sig(p.upper, 4)), h("td", { class: "num mono" }, sig(p.rare, 4)), h("td", { class: "num mono" }, sgnPct(p.rare, p.exact)))))));
+  };
+  const fixed = tree.basics.filter(n => ftaSrc(f, n) === "manual");
+  if (fixed.length === tree.basics.length) return h("div", { class: "panel" }, h("h3", null, "Q", h("sub", null, "T"), "(t) ao longo do tempo"),
+    h("p", { class: "hint", style: "margin-top:6px" }, "Todos os eventos têm q informado, constante no tempo. Para traçar Q", h("sub", null, "T"), "(t), use eventos com o nome de componentes que tenham modelo de vida."));
+  const panel = h("div", { class: "panel" },
+    h("div", { class: "sec-h" }, h("h3", null, "Q", h("sub", null, "T"), "(t) ao longo do tempo"),
+      h("label", { class: "f", style: "flex-direction:row;align-items:center;gap:6px" }, h("span", null, "até t ", h("span", { class: "unit" }, "(h)")),
+        h("input", { type: "number", min: 1, step: "any", value: tmax, style: "width:120px", onchange: e => { const v = num(e.target.value, 0); f.tmax = v > 0 ? v : null; save(); draw(); } }))),
+    h("div", { class: "legend" }, h("span", null, h("i", { style: "background:var(--s1)" }), "Q", h("sub", null, "T"), " exato"), h("span", null, h("i", { style: "background:var(--s3)" }), "limite superior"), h("span", null, h("i", { style: "background:var(--s2)" }), "eventos raros")),
+    box, tbl,
+    h("p", { class: "hint", style: "margin-top:6px" }, "Cada evento com modelo de vida usa F", h("sub", null, "i"), "(t) em cada instante, como no PR 5.5. A tabela usa t/4, t/2, t, 2t e 3t do instante escolhido acima.",
+      fixed.length ? ` Eventos com q informado ficam constantes no tempo: ${fixed.join(", ")}.` : ""));
+  setTimeout(draw, 0);
+  return panel;
+}
+
+function ftaWrap(s, max = 19, lines = 2) {
+  const words = String(s).split(" "); const out = []; let cur = "";
+  for (const w of words) { if (!cur) cur = w; else if ((cur + " " + w).length <= max) cur += " " + w; else { out.push(cur); cur = w; } }
+  if (cur) out.push(cur);
+  const res = out.slice(0, lines).map(l => l.length > max ? l.slice(0, max - 1) + "…" : l);
+  if (out.length > lines) res[lines - 1] = res[lines - 1].slice(0, max - 1).replace(/\s*$/, "") + "…";
+  return res;
+}
+function ftaSvg(tree, q, an) {
+  const BW = 128, BH = 42, GAP = 12, SYM = 24, VG = 24, LEAFH = BH + 6 + 20 + 16;
+  const fv = Object.fromEntries(an.imp.map(r => [r.name, r.IFV]));
+  const maxFV = Math.max(1e-12, ...Object.values(fv).filter(isFinite));
+  let n = 0;
+  const lay = x => {
+    if (++n > 500) throw new Error("mais de 500 nós");
+    const G = tree.gates[x];
+    if (!G) return { w: BW, h: LEAFH, draw: (cx, y) => leaf(x, cx, y) };
+    const kids = G.inputs.map(lay);
+    const span = kids.reduce((s, k) => s + k.w, 0) + GAP * (kids.length - 1);
+    const w = Math.max(BW, span), hh = BH + 6 + SYM + VG + Math.max(...kids.map(k => k.h));
+    return { w, h: hh, draw(cx, y) {
+      let s = box(cx, y, G.desc ? G.desc : "Porta " + G.name, G.name, false, G.desc ? `${G.name}: ${G.desc}` : G.name);
+      const sy = y + BH + 6;
+      s += `<line class="dg-line" x1="${cx}" y1="${y + BH}" x2="${cx}" y2="${sy}"/>` + gate(G, cx, sy);
+      const by = sy + SYM + VG / 2, ky = sy + SYM + VG;
+      let x0 = cx - span / 2; const centers = kids.map(k => { const c = x0 + k.w / 2; x0 += k.w + GAP; return c; });
+      s += `<line class="dg-line" x1="${cx}" y1="${sy + SYM}" x2="${cx}" y2="${by}"/>`;
+      if (centers.length > 1) s += `<line class="dg-line" x1="${centers[0]}" y1="${by}" x2="${centers.at(-1)}" y2="${by}"/>`;
+      kids.forEach((k, i) => { s += `<line class="dg-line" x1="${centers[i]}" y1="${by}" x2="${centers[i]}" y2="${ky}"/>` + k.draw(centers[i], ky); });
+      return s; } };
+  };
+  const box = (cx, y, text, tag, dashed, title) => {
+    const ls = ftaWrap(text, tag ? 17 : 19);
+    let s = `<g class="dg-block"><title>${esc(title)}</title><rect x="${cx - BW / 2}" y="${y}" width="${BW}" height="${BH}" rx="4"${dashed ? ' stroke-dasharray="4 3"' : ""}/>`;
+    if (tag) s += `<text class="ft-tag" x="${cx - BW / 2 + 5}" y="${y + 12}">${esc(tag.length > 6 ? tag.slice(0, 5) + "…" : tag)}</text>`;
+    const y0 = y + (ls.length === 1 ? 26 : 19) + (tag && ls.length === 1 ? 2 : 0);
+    ls.forEach((l, i) => s += `<text x="${cx}" y="${y0 + i * 15}" text-anchor="middle">${esc(l)}</text>`);
+    return s + "</g>";
+  };
+  const gate = (G, cx, y) => {
+    const w = 15, hgt = SYM;
+    if (G.type === "AND") return `<path class="ft-gate" d="M${cx - w},${y + hgt} L${cx - w},${y + 11} A${w},11 0 0 1 ${cx + w},${y + 11} L${cx + w},${y + hgt} Z"><title>Porta E</title></path>`;
+    let s = `<path class="ft-gate" d="M${cx - w},${y + hgt} Q${cx},${y + hgt - 7} ${cx + w},${y + hgt} Q${cx + w - 2},${y + 7} ${cx},${y} Q${cx - w + 2},${y + 7} ${cx - w},${y + hgt} Z"><title>${G.type === "OR" ? "Porta OU" : `Porta de votação ${G.k}-de-${G.inputs.length}`}</title></path>`;
+    if (G.type === "VOTE") s += `<text class="ft-q" x="${cx + w + 4}" y="${y + hgt - 4}">${G.k}/${G.inputs.length}</text>`;
+    return s;
+  };
+  const leaf = (x, cx, y) => {
+    const rep = an.occ[x] > 1, f = fv[x] || 0;
+    let s = box(cx, y, x, null, rep, `${x} — q = ${sig(q[x], 4)} · Fussell-Vesely ${fmt(f, 3)}${rep ? ` · evento repetido: aparece ${an.occ[x]} vezes` : ""}`);
+    const cy = y + BH + 6 + 9;
+    s += `<line class="dg-line" x1="${cx}" y1="${y + BH}" x2="${cx}" y2="${cy - 9}"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="9" style="fill:var(--crit);fill-opacity:${(0.08 + 0.92 * f / maxFV).toFixed(3)};stroke:var(--ink-2);stroke-width:1.2${rep ? ";stroke-dasharray:3 2" : ""}"/>`;
+    s += `<text class="ft-q" x="${cx}" y="${cy + 22}" text-anchor="middle">q ${sig(q[x], 3)}</text>`;
+    return s;
+  };
+  const L = lay(tree.top), pad = 14, W = L.w + 2 * pad, H = L.h + 2 * pad;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Árvore de falhas">${L.draw(pad + L.w / 2, pad)}</svg>`;
 }
 
 // ============================ worker ============================
@@ -2059,6 +2646,29 @@ function renderCampo() {
 
 // ============================ guia ============================
 const vf = (x) => Math.abs(x) < 0.01 ? sci(x, 3) : Math.abs(x) >= 100 ? fmt(x, 0) : x > 0.999 && x < 1 ? fmt(x, 9) : fmt(x, 5);
+function ftaValidation() {
+  const out = [], add = (caso, nome, sim, ref, tol) => out.push({ caso, nome, sim, ref, ci: [sim, sim], ok: Math.abs(sim - ref) <= tol, analitico: true });
+  try {
+    const est = FT.parse(FT.fromRBD(EX.aula_missao().structure, [], []));
+    const q = { "Filtro": 0.02, "CCM": 0.03, "Válvula reguladora": 0.01, "Motor 1": 0.05, "Motor 2": 0.05, "Bomba 1": 0.08, "Bomba 2": 0.08, "Válvula de retenção 1": 0.01, "Válvula de retenção 2": 0.01 };
+    let a = FT.analyze(est, q); const ccm = a.imp.find(r => r.name === "CCM"), b1 = a.imp.find(r => r.name === "Bomba 1");
+    add("23a", "Árvore de falhas: Q_T da estação em 1 ano (Livro M3, PR 5.4)", a.exact, 0.07599, 5e-6);
+    add("23b", "Estação: limite superior (eq. 5.6) e eventos raros (eq. 5.5) – Quadro 12", a.upper, 0.077209, 5e-7);
+    add("23c", "Estação: Birnbaum do CCM, 0,9526 (PR 6.1)", ccm.IB, 0.9526, 5e-5);
+    add("23d", "Estação: Fussell-Vesely da bomba, 0,142 (PR 6.1, Quadro 17)", b1.IFV, 0.142, 5e-4);
+    add("23e", "Estação: RRW do CCM, 1,603 (PR 6.1)", ccm.RRW, 1.603, 5e-4);
+    const m5 = EX.aula_missao(), cd = n => E.cdf(m5.components.find(c => c.name === n).failure, 2 * 8760);
+    const q2 = Object.fromEntries(m5.components.map(c => [c.name, cd(c.name)]));
+    a = FT.analyze(est, q2); add("23f", "Estação: Q_T aos 2 anos com os modelos de Weibull (Livro M3, PR 5.5, Quadro 15)", a.exact, 0.2509, 5e-5);
+    const fcc = FT.parse(FT.fromRBD(m5.structure, [{ name: "Bombas", members: ["Bomba 1", "Bomba 2"] }], []));
+    a = FT.analyze(fcc, Object.assign({}, q, { "Bomba 1": 0.072, "Bomba 2": 0.072, "FCC Bombas": 0.008 }));
+    add("23g", "Causa comum nas bombas, β_FCC = 0,10: Q_T = 0,08154 (Livro M3, PR 7.1)", a.exact, 0.08154, 5e-6);
+    a = FT.analyze(FT.parse(FTA_EX.fig14.text), FTA_EX.fig14.q); add("23h", "Evento repetido (Figura 14): Q_T exato 0,0766 (porta a porta daria 0,0458)", a.exact, 0.0766, 5e-6);
+    a = FT.analyze(FT.parse(FTA_EX.pr56.text), FTA_EX.pr56.q); add("23i", "Fonte de alimentação: Q_T exato 0,3288 (Livro M3, PR 5.6)", a.exact, 0.3288, 5e-6);
+    a = FT.analyze(FT.parse(FTA_EX.engate.text), FTA_EX.engate.q); add("23j", "Engate: Q_T exato 0,045739 (Livro M3, PR 5.2)", a.exact, 0.045739, 5e-7);
+  } catch (e) { out.push({ caso: "23", nome: "Árvore de falhas: erro ao conferir – " + e.message, sim: NaN, ref: NaN, ci: [0, 0], ok: false }); }
+  return out;
+}
 function renderGuide() {
   const pg = $("#tab-guia"); pg.innerHTML = "";
   pg.append(h("div", null, h("h2", null, "Tutorial do simulador"), h("p", { class: "lead", style: "margin-top:4px" },
@@ -2097,6 +2707,24 @@ function renderGuide() {
         h("a", { href: "https://chemariano11.github.io/estacao-3d/", target: "_blank", rel: "noopener" }, "chemariano11.github.io/estacao-3d"), "."),
       h("p", null, "Os exemplos supõem que a válvula de retenção só falha fechada (o trem para). Travada aberta, ela deixa a água do outro trem voltar quando o seu trem para: {M1, V1 aberta} é um corte de 2.ª ordem que o série-paralelo não representa, e 0,9240 fica ligeiramente otimista."),
       h("p", { class: "hint" }, "Para incluir esse modo, veja a última premissa do modelo, mais abaixo: um componente por modo de falha e conjuntos mínimos de corte."))));
+  // novidades da versão 2.7
+  const loadFta = (k, label) => h("button", { onclick: () => { snapshot(); model = EX[k](); ensureIds(model.structure); results = null; resultsStale = false; save(); showTab("fta"); scrollToTab("fta"); toast("Exemplo carregado: " + model.name, { label: "Desfazer", fn: undo }); } }, label);
+  pg.append(h("div", null, h("h2", { style: "margin-top:6px" }, "Recurso novo da versão 2.7: árvore de falhas"), h("p", { class: "lead", style: "margin-top:4px" },
+    "A aba Árvore de falhas traz para o simulador os Capítulos 4 a 7 do Livro do Módulo 3: a mesma estrutura do RBD no espaço da falha, os cortes mínimos pelo MOCUS, a probabilidade do evento topo e as medidas de importância. É cálculo analítico, sem simulação.")));
+  pg.append(h("div", { class: "guide", style: "grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))" },
+    h("div", { class: "panel" }, h("h3", null, "Como usar"), h("ol", null,
+      h("li", null, "Monte o RBD na aba Estrutura e os modelos de vida na aba Componentes. A árvore equivalente aparece pronta na aba Árvore de falhas."),
+      h("li", null, "Para ir além do RBD, edite o texto das portas e clique em Aplicar: desdobre um bloco em causas (falha própria, perda de alimentação, erro de operação), modos de falha ou um evento casa. Eventos que não são componentes recebem q informado."),
+      h("li", null, "Escolha o instante t (por exemplo, 8 760 h = 1 ano). Cada componente entra com q = F(t)."),
+      h("li", null, "Leia o MOCUS passo a passo, os cortes mínimos, Q", h("sub", null, "T"), " pelos cinco métodos e as cinco medidas de importância. A curva mostra quando a aproximação de eventos raros deixa de servir."),
+      h("li", null, "Para causa comum, crie o grupo na aba Manutenção e logística: a árvore ganha o evento FCC <grupo>, repetido sob a OU de cada membro, e o cálculo exato trata a repetição."))),
+    h("div", { class: "panel" }, h("h3", null, "Confira com o livro"), h("ul", null,
+      h("li", null, h("strong", null, "PR 5.4 e 6.1: "), "Q", h("sub", null, "T"), " = 0,07599 em 1 ano; CCM com I", h("sup", null, "B"), " = 0,953, I", h("sup", null, "CR"), " = 0,376, I", h("sup", null, "FV"), " = 0,395, RAW = 13,16 e RRW = 1,603."),
+      h("li", null, h("strong", null, "PR 5.5: "), "Q", h("sub", null, "T"), " = 0,2509 aos 2 anos; eventos raros dão 0,3109 (+24 %)."),
+      h("li", null, h("strong", null, "PR 7.1: "), "com β", h("sub", null, "FCC"), " = 0,10, Q", h("sub", null, "T"), " = 0,08154; a causa comum tem I", h("sup", null, "FV"), " = 0,098 e RAW = 12,3."),
+      h("li", null, h("strong", null, "PR 7.2: "), "com o ramo 2 em manutenção, Q", h("sub", null, "T"), " = 0,1857 = 2,44 × 0,07599."),
+      h("li", null, h("strong", null, "Árvores de exemplo da aba: "), "engate (PR 5.2: 0,045739), Figura 14 (0,0766; porta a porta 0,0458, errado) e PR 5.6 (0,3288; porta a porta 0,3414).")),
+      h("div", { class: "row", style: "margin-top:8px" }, loadFta("fta_estacao", "Estação: PR 5.4, 5.5 e 6.1"), loadFta("fta_fcc", "Causa comum: PR 7.1"), loadFta("fta_manut", "Manutenção: PR 7.2")))));
   // novidades da versão 2.6
   pg.append(h("div", null, h("h2", { style: "margin-top:6px" }, "Recurso novo da versão 2.6: dados de campo"), h("p", { class: "lead", style: "margin-top:4px" },
     "A aba Dados de campo analisa tempos de falha reais de sistemas reparáveis, sem simulação: substitui as planilhas de Crow-AMSAA usadas nas turmas anteriores.")));
@@ -2210,11 +2838,12 @@ function renderGuide() {
     h("li", null, h("strong", null, "Criticidade: "), "parcela das horas de sistema parado atribuída a cada componente em falha ou em manutenção."),
     h("li", null, h("strong", null, "Demandas e falhas de comutação: "), "quantas vezes uma reserva foi solicitada e quantas transferências falharam (por p ou pela vida do comutador)."))));
   pg.append(g2);
-  const ok = VALIDATION.filter(v => v.ok).length;
-  pg.append(h("div", { class: "panel" }, h("div", { class: "sec-h" }, h("h3", null, "Validação do motor contra soluções analíticas"), h("span", { class: `hint` }, h("span", { class: ok === VALIDATION.length ? "ok" : "no" }, `${ok} de ${VALIDATION.length}`), " referências conferidas (IC 95 % nos casos simulados; tolerância numérica nos cálculos analíticos)")),
-    h("p", { class: "hint", style: "margin-bottom:8px" }, "Os casos 1 a 15 foram verificados também na versão Python do motor; os casos 16 a 18 (versão 2.4) foram conferidos com as soluções por integração numérica do Livro do Módulo 4 (100 000 replicações). Os casos 22 (versão 2.6) conferem a aba Dados de campo com o relatório de P&D e com a forma fechada do estimador. Os casos 19 a 21 (versão 2.5) conferem o reparo mínimo, a renovação, a preventiva imperfeita e a falha oculta com as soluções analíticas do Livro do Módulo 5. Referências: Livros 1 e 2 do Módulo 2 e Livro do Módulo 4, Billinton & Allan (Exemplo 5.2, eq. 5.7 e Tabela 11.1), estudo de caso de data center de Mendonça (2009) com dados do IEEE 493, cadeia de Markov (CTMC) para reparo compartilhado, Eq. 7 de Gori et al. (2025) para a ponte, Barlow & Proschan para a substituição por idade, modelo do fator β_FCC, renovação-recompensa para a logística e álgebra multivalorada (MVRBD) para estados degradados."),
+  const VAL = VALIDATION.concat(ftaValidation());
+  const ok = VAL.filter(v => v.ok).length;
+  pg.append(h("div", { class: "panel" }, h("div", { class: "sec-h" }, h("h3", null, "Validação do motor contra soluções analíticas"), h("span", { class: `hint` }, h("span", { class: ok === VAL.length ? "ok" : "no" }, `${ok} de ${VAL.length}`), " referências conferidas (IC 95 % nos casos simulados; tolerância numérica nos cálculos analíticos)")),
+    h("p", { class: "hint", style: "margin-bottom:8px" }, "Os casos 1 a 15 foram verificados também na versão Python do motor; os casos 16 a 18 (versão 2.4) foram conferidos com as soluções por integração numérica do Livro do Módulo 4 (100 000 replicações). Os casos 23 (versão 2.7) conferem a aba Árvore de falhas com os problemas resolvidos do Livro 1 do Módulo 3, calculados ao abrir esta aba. Os casos 22 (versão 2.6) conferem a aba Dados de campo com o relatório de P&D e com a forma fechada do estimador. Os casos 19 a 21 (versão 2.5) conferem o reparo mínimo, a renovação, a preventiva imperfeita e a falha oculta com as soluções analíticas do Livro do Módulo 5. Referências: Livros 1 e 2 do Módulo 2 e Livro do Módulo 4, Billinton & Allan (Exemplo 5.2, eq. 5.7 e Tabela 11.1), estudo de caso de data center de Mendonça (2009) com dados do IEEE 493, cadeia de Markov (CTMC) para reparo compartilhado, Eq. 7 de Gori et al. (2025) para a ponte, Barlow & Proschan para a substituição por idade, modelo do fator β_FCC, renovação-recompensa para a logística e álgebra multivalorada (MVRBD) para estados degradados."),
     h("div", { class: "tbl-wrap" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Caso"), h("th", null, "Grandeza"), h("th", { class: "num" }, "Simulador"), h("th", { class: "num" }, "Referência"), h("th", { class: "num" }, "IC 95 % da simulação"), h("th", null, ""))),
-      h("tbody", null, VALIDATION.map(v => h("tr", null, h("td", { class: "mono" }, v.caso), h("td", null, v.nome), h("td", { class: "num mono" }, vf(v.sim)), h("td", { class: "num mono" }, vf(v.ref)),
+      h("tbody", null, VAL.map(v => h("tr", null, h("td", { class: "mono" }, v.caso), h("td", null, v.nome), h("td", { class: "num mono" }, vf(v.sim)), h("td", { class: "num mono" }, vf(v.ref)),
         h("td", { class: "num mono" }, v.ci[0] === v.ci[1] ? "cálculo analítico" : `${vf(v.ci[0])} a ${vf(v.ci[1])}`), h("td", null, h("span", { class: v.ok ? "ok" : "no" }, v.ok ? (v.ci[0] === v.ci[1] ? "✓ confere" : "✓ dentro") : "fora")))))))));
   pg.append(h("div", { class: "panel" }, h("h3", null, "Referências de base"), h("ul", { class: "hint", style: "font-size:13px" },
     h("li", null, "Gori, Papini & Fantechi (2025). Efficient Reliability Block Diagram Evaluation Through Improved Algorithms and Parallel Computing. Appl. Sci. 15, 11397. doi:10.3390/app152111397"),

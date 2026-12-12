@@ -262,7 +262,7 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
   <section id="tab-sens" class="page" hidden></section>
   <section id="tab-dados" class="page" hidden></section>
   <section id="tab-guia" class="page" hidden></section>
-  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.3 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
+  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.4 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
 </main>
 <div id="dlgRoot"></div>
 <div id="toastRoot"></div>
@@ -1280,6 +1280,11 @@ EX.estacaoManual = () => { const W = (b, e) => ({ type: "weibull", beta: b, eta:
     components: [c("F", W(1, 433605), 6), c("CCM", W(1, 287598), 24), c("VR", W(1, 871613), 8), c("M1", W(1.5, 63455), 48), c("B1", W(2, 30337), 36), c("V1", W(1, 871613), 8), c("M2", W(1.5, 63455), 48), c("B2", W(2, 30337), 36), c("V2", W(1, 871613), 8)],
     structure: { id: "n1", type: "series", children: [{ id: "bF", type: "block", comp: "F" }, { id: "bC", type: "block", comp: "CCM" },
       { id: "sb", type: "standby", switch_p: 0.98, dormancy: 0, switch_fail: "manual", manual_delay: { type: "fixed", value: 0.5 }, children: [tr(1), tr(2)] }, { id: "bV", type: "block", comp: "VR" }] }, spares: [], ccf: [] }; };
+// ---------- v2.7.4: estação com os trens em reserva fria (troca o paralelo ativo por standby) ----------
+const trensEmReserva = (m, name) => { m.name = name; const s = m.structure, i = s.children.findIndex(c => c.type === "parallel");
+  s.children[i] = { type: "standby", switch_p: 0.98, dormancy: 0, switch_fail: "reserve", children: s.children[i].children }; return m; };
+EX.aula_missao_sb = () => trensEmReserva(EX.aula_missao(), "Estação de bombeamento – trens em reserva fria (missão de 1 ano, sem reparo)");
+EX.aula_reparavel_sb = () => trensEmReserva(EX.aula_reparavel(), "Estação de bombeamento reparável – trens em reserva fria (5 anos, uma equipe)");
 // ---------- exemplos da versão 2.5 (Livro do Módulo 5) ----------
 EX.m5_bombaABAO = () => ({"name":"Livro M5 · PR 2.1 - bomba com reparo mínimo (q = 1)","T":87600,"n_rep":20000,"seed":2,"up_threshold":1e-9,"crews":1,"crew_cost_rate":0,"loss_rate":0,"n_grid":121,"spares":[],"ccf":[],"structure":{"type":"block","comp":"Bomba"},"components":[{"name":"Bomba","failure":{"type":"weibull","beta":2,"eta":30337,"gamma":0},"repair":{"type":"fixed","value":0.001},"pm":null,"degradation":null,"spare":null,"logistic_delay":null,"cm_cost":0,"repair_q":1,"kijima":"II"}]});
 EX.m5_revisaoBH = () => ({"name":"Livro M5 · PR 4.2 - revisão geral a cada 5,5 anos com reparo mínimo","T":959340,"n_rep":4000,"seed":2,"up_threshold":1e-9,"crews":1,"crew_cost_rate":0,"loss_rate":0,"n_grid":121,"spares":[],"ccf":[],"structure":{"type":"block","comp":"Bomba"},"components":[{"name":"Bomba","failure":{"type":"weibull","beta":2,"eta":30337,"gamma":0},"repair":{"type":"fixed","value":0.001},"pm":{"interval":47967,"kind":"calendar","duration":{"type":"fixed","value":0.001},"cost":30000,"q":0},"degradation":null,"spare":null,"logistic_delay":null,"cm_cost":12000,"repair_q":1,"kijima":"II"}]});
@@ -1309,7 +1314,7 @@ d "Ramo 2 falha" = OU(Motor 2, Bomba 2, Válvula de retenção 2, Ramo 2 em manu
 const EX_LIST = [["estacao", "Estação de bombeamento (completo)"], ["livroSerie", "Livro 2 · Bombas em série"], ["livroParalelo", "Livro 2 · Bombas em paralelo"],
   ["ponte", "Ponte por cortes mínimos (Billinton Fig. 5.1)"], ["dc1", "Data center · Caso 1 (Mendonça, 2009)"], ["dc2", "Data center · Caso 2 (Mendonça, 2009)"], ["dc3", "Data center · Caso 3 (Mendonça, 2009)"], ["billinton", "Billinton & Allan · Exemplo 11.3"], ["umaEquipe", "Paralelo com uma equipe"], ["standby", "Standby frio"], ["idade", "Preventiva por idade"],
   ["normalSerie", "v2.4 · Série com normal (Livro M4)"], ["reservaMorna", "v2.4 · Reserva morna e comutador (Livro M4)"],
-  ["cargaComp", "v2.4 · Carga compartilhada (Livro M4)"], ["cargaExp", "v2.4 · Carga compartilhada exponencial, PR 6.1 (Livro M4)"], ["estacaoManual", "v2.4 · Estação com partida manual (Livro M4)"], ...EX_LIST_25, ["aula_missao", "v2.6 · Estação – missão de 1 ano sem reparo (Livros M1–M3)"], ["aula_reparavel", "v2.6 · Estação reparável, 5 anos, uma equipe (Livros M4–M5)"], ["fta_estacao", "v2.7 · Árvore de falhas – estação, PR 5.4, 5.5 e 6.1 (Livro M3)"], ["fta_fcc", "v2.7 · Árvore de falhas – causa comum nas bombas, PR 7.1 (Livro M3)"], ["fta_manut", "v2.7 · Árvore de falhas – bomba em manutenção, PR 7.2 (Livro M3)"]];
+  ["cargaComp", "v2.4 · Carga compartilhada (Livro M4)"], ["cargaExp", "v2.4 · Carga compartilhada exponencial, PR 6.1 (Livro M4)"], ["estacaoManual", "v2.4 · Estação com partida manual (Livro M4)"], ...EX_LIST_25, ["aula_missao", "v2.6 · Estação – missão de 1 ano sem reparo (Livros M1–M3)"], ["aula_reparavel", "v2.6 · Estação reparável, 5 anos, uma equipe (Livros M4–M5)"], ["aula_missao_sb", "v2.7 · Estação – trens em reserva fria, missão de 1 ano sem reparo"], ["aula_reparavel_sb", "v2.7 · Estação reparável – trens em reserva fria, 5 anos, uma equipe"], ["fta_estacao", "v2.7 · Árvore de falhas – estação, PR 5.4, 5.5 e 6.1 (Livro M3)"], ["fta_fcc", "v2.7 · Árvore de falhas – causa comum nas bombas, PR 7.1 (Livro M3)"], ["fta_manut", "v2.7 · Árvore de falhas – bomba em manutenção, PR 7.2 (Livro M3)"]];
 
 // ============================ estado ============================
 let model, results = null, resultsStale = false, undoStack = [], curTab = "estrutura";
@@ -2887,7 +2892,7 @@ function renderGuide() {
 }
 
 // ============================ JSON ============================
-function showText(title, txt, editable, onApply) {
+function showText(title, txt, editable, onApply, extra) {
   const root = $("#dlgRoot"); root.innerHTML = "";
   const ta = h("textarea", { rows: 16, id: "dlgText", readonly: !editable }, txt);
   const close = () => root.innerHTML = "";
@@ -2895,6 +2900,7 @@ function showText(title, txt, editable, onApply) {
     h("div", null, h("div", { class: "sec-h" }, h("h3", null, title), h("button", { class: "ghost", onclick: close, "aria-label": "Fechar" }, "✕")), ta,
       h("div", { class: "row", style: "justify-content:flex-end" },
         h("button", { onclick: () => { copyText(ta.value).then(ok => { if (ok) toast("Copiado."); else { ta.select(); toast("Texto selecionado: use Ctrl+C."); } }); } }, "Copiar"),
+        ...(extra ? extra(ta, (txt) => onApply(txt, close)) : []),
         editable ? h("button", { class: "primary", onclick: () => onApply(ta.value, close) }, "Carregar este modelo") : null)));
   root.append(d); ta.focus();
 }
@@ -2904,6 +2910,16 @@ function jsonDialog() {
       ensureIds(m.structure); E.validateModel((() => { const bk = model; model = m; const em = engineModel(); model = bk; return em; })());
       snapshot(); model = m; results = null; resultsStale = false; save(); close(); renderAll(); toast("Modelo carregado.", { label: "Desfazer", fn: undo });
     } catch (e) { toast("JSON inválido: " + e.message); }
+  }, (ta, apply) => {
+    // v2.7.4: abrir um arquivo .json do computador e salvar o modelo atual em arquivo
+    const inp = h("input", { type: "file", accept: ".json,application/json", style: "display:none", onchange: e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader();
+      rd.onload = () => { ta.value = String(rd.result); apply(ta.value); }; rd.onerror = () => toast("Não foi possível ler o arquivo."); rd.readAsText(f, "utf-8"); } });
+    const nome = (model.name || "modelo").replace(/[^\p{L}\p{N} ._-]+/gu, " ").trim().replace(/\s+/g, "_").slice(0, 80) || "modelo";
+    return [inp,
+      h("button", { onclick: () => inp.click(), title: "Abrir um arquivo .json salvo no computador e carregá-lo" }, "Abrir arquivo .json…"),
+      h("button", { onclick: () => { const blob = new Blob([JSON.stringify(model, null, 2)], { type: "application/json" }); const a = h("a", { href: URL.createObjectURL(blob), download: nome + ".json" });
+        document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }, title: "Baixar o modelo atual como arquivo .json" }, "Salvar em arquivo")];
   });
 }
 

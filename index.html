@@ -262,7 +262,7 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
   <section id="tab-sens" class="page" hidden></section>
   <section id="tab-dados" class="page" hidden></section>
   <section id="tab-guia" class="page" hidden></section>
-  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.2 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
+  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.3 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
 </main>
 <div id="dlgRoot"></div>
 <div id="toastRoot"></div>
@@ -1642,6 +1642,16 @@ function renderCutPanel() {
   let an; const em = engineModel();
   try { an = E.cutSetAnalysis(em, cutMaxOrder); }
   catch (e) { panel.append(h("div", { class: "banner warn" }, "Não foi possível deduzir os cortes: " + e.message)); box.append(panel); return; }
+  let dynCut = false;
+  { // v2.7.3: aviso sobre grupos dinâmicos, que os cortes tratam como estáticos
+    const types = new Set(); const walk = n => { if (!n) return; types.add(n.type); (n.children || []).forEach(walk); }; walk(em.structure);
+    const msg = [];
+    if (types.has("standby")) msg.push("a reserva em espera é tratada como paralelo ativo: as unidades são combinadas como se operassem juntas desde o início, sem o envelhecimento reduzido em repouso (k), sem a falha da chave (p e vida do comutador) e sem a ordem das falhas");
+    if (types.has("loadshare")) msg.push("a carga compartilhada é tratada como k-de-n, sem o aumento de carga nos sobreviventes");
+    dynCut = msg.length > 0;
+    if (msg.length) panel.append(h("div", { class: "banner warn", style: "margin-bottom:10px" }, h("span", null, h("strong", null, "Grupo dinâmico no modelo. "),
+      "Nos cortes, " + msg.join("; e ") + ". Os cortes mostram quais combinações de falhas derrubam o sistema; para a confiabilidade e a disponibilidade, use os resultados da simulação. Com reserva em espera, a leitura dos cortes pode ser conservadora (reserva fria e chave boa) ou otimista (chave ruim).")));
+  }
   const orders = [...new Set(E.minCuts(em.structure).map(c => c.length))].sort((a, b) => a - b);
   panel.append(h("div", { class: "row", style: "margin-bottom:10px;align-items:center" },
     h("label", { class: "f" }, h("span", null, "Ordens consideradas"), h("select", { id: "cutOrder", onchange: e => { cutMaxOrder = e.target.value === "all" ? Infinity : +e.target.value; renderCutPanel(); } },
@@ -1670,7 +1680,7 @@ function renderCutPanel() {
       h("tfoot", null, h("tr", null, h("td", { class: "mono" }, h("strong", null, "Sistema")), h("td", { class: "hint" }, "Qs ≤ ΣP(Cᵢ) (limite superior, eq. 5.7)"), h("td"),
         h("td", { class: "num mono" }, h("strong", null, sci(an.Qsum, 3))), h("td", { class: "num mono" }, "100 %"), h("td"))));
     panel.append(h("div", { class: "tbl-wrap" }, tb));
-    const cmp = [h("span", null, `Confiabilidade no horizonte por cortes: R ≥ `, h("strong", { class: "mono" }, fmt(an.R, 6)), ".")];
+    const cmp = [h("span", null, dynCut ? `Confiabilidade no horizonte por cortes (estimativa estática; com grupo dinâmico não é limite): R ≈ ` : `Confiabilidade no horizonte por cortes: R ≥ `, h("strong", { class: "mono" }, fmt(an.R, 6)), ".")];
     if (results && !resultsStale) cmp.push(h("span", null, " Simulação: R(T) = ", h("strong", { class: "mono" }, fmt(results.R_t.at(-1), 6)), "."));
     panel.append(h("p", { style: "margin-top:10px" }, ...cmp));
   }

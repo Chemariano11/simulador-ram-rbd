@@ -262,7 +262,7 @@ tfoot td{border-top:2px solid var(--line-2);background:var(--surface-2)}
   <section id="tab-sens" class="page" hidden></section>
   <section id="tab-dados" class="page" hidden></section>
   <section id="tab-guia" class="page" hidden></section>
-  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.4 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
+  <footer class="credits"><span><strong>Simulador RAM-RBD</strong> · versão 2.7.5 · Instituto Weibull</span><span>Tutoria: Prof. Carlos Henrique Mariano · Criação assistida pela LLM Claude – Cowork (modelo claude-opus-5-5)</span></footer>
 </main>
 <div id="dlgRoot"></div>
 <div id="toastRoot"></div>
@@ -636,6 +636,10 @@ function RAMEngineFactory() {
     const grid = Array.from({ length: nGrid }, (_, i) => T * i / (nGrid - 1));
     const sbNodes = []; (function walk(n) { if (n.type === "standby") sbNodes.push(n); (n.children || []).forEach(walk); })(root);
     const sbComps = sbNodes.map(compsOf);
+    // v2.7.5: linha do tempo de uma história (model.trace): estados de componentes, grupos e sistema na 1ª replicação
+    const traceOn = !!model.trace, grpNodes = [];
+    (function walkG(n, depth) { if (depth > 0 && n.type !== "block") grpNodes.push(n); (n.children || []).forEach(c => walkG(c, depth + 1)); })(root, 0);
+    let trace = null;
 
     const acc = { A_t: new Float64Array(nGrid), P_t: new Float64Array(nGrid), avail: [], perf: [], ff: [], nf: [], np: [],
       up: 0, down: 0, blame: Object.fromEntries(names.map(n => [n, 0])), lvl: {},
@@ -730,6 +734,24 @@ function RAMEngineFactory() {
       const isPlan = n => S[n].status === "MAINT_WAIT" || (S[n].status === "MAINT" && S[n].job && S[n].job.kind !== "CM");
       const unplanned = () => names.some(isCM) || !names.some(isPlan);
       const chT = [0], chP = [cur];
+      // v2.7.5: estado de exibição de cada componente, grupo e do sistema
+      const compState = n => { const s = S[n], st = s.status;
+        if (st === "OK") return s.run ? "OP" : (s.dormant ? "SB" : "IDLE");
+        if (st === "DEG") return "DEG"; if (st === "HID") return "HID"; if (st === "DOWN") return "WAIT";
+        if (st === "MAINT") return s.job && s.job.kind === "CM" ? "REP" : "PM";
+        return "PM"; };
+      const lvlState = p => p >= 0.9995 ? "UP" : p > 0 ? "DEG" : "DOWN";
+      const sysState = () => cur >= thr ? (cur >= 0.9995 ? "UP" : "DEG") : (unplanned() ? "DOWN" : "PLAN");
+      let trLast = null;
+      const snap = (t) => {
+        if (!trace || rep !== 0) return;
+        const pm = perfMap(), now = { c: {}, g: [], s: sysState() }, changed = [];
+        for (const n of names) { now.c[n] = compState(n); if (!trLast || trLast.c[n] !== now.c[n]) { trace.comp[n].push([t, now.c[n]]); if (trLast) changed.push(n); } }
+        grpNodes.forEach((g, i) => { now.g[i] = lvlState(perf(g, pm, sbSt)); if (!trLast || trLast.g[i] !== now.g[i]) trace.grp[i].push([t, now.g[i]]); });
+        if (!trLast || trLast.s !== now.s) { trace.sys.push([t, now.s]);
+          if (trLast && now.s === "DOWN" && trLast.s !== "DOWN") trace.downs.push({ t, causes: changed.filter(n => !["OP", "SB", "IDLE", "DEG"].includes(now.c[n])) }); }
+        trLast = now; };
+      if (traceOn && rep === 0) { trace = { T, names: names.slice(), comp: Object.fromEntries(names.map(n => [n, []])), grp: grpNodes.map(() => []), sys: [], downs: [] }; snap(0); }
       const advance = (t) => { const dt = t - last; if (dt <= 0) return;
         if (cur >= thr) upAcc += dt;
         else { acc.down += dt; let bad = names.filter(n => !isFunc(n)); if (!bad.length) bad = names;
@@ -795,6 +817,7 @@ function RAMEngineFactory() {
         refresh(t);
         const nw = perf(root, perfMap(), sbSt);
         if (nw !== cur) { if (cur >= thr && nw < thr) { if (unplanned()) { nf++; sysT.push(t); if (rep === 0) acc.log.sys.push(t); if (ff === null) ff = t; } else np++; } cur = nw; chT.push(t); chP.push(cur); }
+        snap(t);
       }
       advance(T);
 
@@ -829,6 +852,7 @@ function RAMEngineFactory() {
       delays: Object.fromEntries(Object.entries(acc.dl).map(([k, v]) => [k, v / ncm])),
       n_cm: acc.nCM / nRep, T, n_rep: nRep,
       N_sys_t: Array.from(acc.N_sys, x => x / nRep), N_comp_t: Array.from(acc.N_comp, x => x / nRep), fail_log_rep1: acc.log,
+      trace,
     };
   }
 
@@ -2365,6 +2389,7 @@ function renderResults(area) {
     h("p", { class: "cap" }, "Média de N(t) entre as replicações. A inclinação é a intensidade de falhas (ROCOF): reta indica taxa de ocorrência constante; curva côncava para cima, deterioração; côncava para baixo, melhoria.")));
   charts.append(trendCard(r));
   area.append(charts);
+  try { area.append(timelineCard(r)); } catch (e) { area.append(h("div", { class: "banner warn", style: "margin-top:14px" }, "Não foi possível montar a linha do tempo: " + e.message)); }
   lineChart(c6, { x: r.t_grid, series: serN, yMin: 0, xLabel: "tempo (h)", aria: "Falhas acumuladas no tempo",
     yFmt: (v, full, st) => fmt(v, full ? 2 : decFor(st || 1)), xFmt: (v) => fmtAuto(v) });
   lineChart(c1, { x: r.t_grid, series: ser, yMin: Math.min(0, ...r.R_t), yMax: 1, xLabel: "tempo (h)", aria: "Disponibilidade e confiabilidade no tempo",
@@ -2376,6 +2401,119 @@ function renderResults(area) {
   const cs = Object.entries(r.costs).map(([k, v]) => ({ label: COST_LABEL[k], value: v / T })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
   if (cs.length) barList(c4, cs, v => money(v)); else c4.append(h("p", { class: "hint" }, "Nenhum custo informado no modelo."));
   if (r.n_cm) barList(c5, Object.entries(r.delays).map(([k, v]) => ({ label: DL_LABEL[k], value: v, color: k === "reparo" ? "var(--s1)" : "var(--warn)" })), v => fmtH(v));
+}
+// ---------- v2.7.5: linha do tempo de uma história ----------
+const TL_STATE = {
+  OP: ["Em operação", "var(--good)", 0.55], SB: ["Reserva em espera", "var(--s1)", 0.35], IDLE: ["Parado, sem demanda", "var(--line-2)", 0.9],
+  DEG: ["Degradado", "var(--warn)", 0.85], WAIT: ["Falhado, aguardando reparo", "var(--crit)", 0.45], REP: ["Em reparo", "var(--crit)", 0.95],
+  HID: ["Falha oculta (não percebida)", "var(--s2)", 0.75], PM: ["Manutenção planejada", "var(--accent)", 0.85] };
+const TL_LVL = { UP: ["Funciona", "var(--good)", 0.55], DEG: ["Capacidade reduzida", "var(--warn)", 0.85], DOWN: ["Fora de serviço", "var(--crit)", 0.95], PLAN: ["Parada planejada", "var(--accent)", 0.85] };
+function tlEsc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function tlSegments(changes, T) { const out = []; for (let i = 0; i < changes.length; i++) { const a = changes[i][0], b = i + 1 < changes.length ? changes[i + 1][0] : T; if (b > a) out.push([a, b, changes[i][1]]); } return out; }
+function timelineCard(r) {
+  const m0 = r._model; if (!m0) return h("div");
+  const T = r.T, yrs = T >= 2 * 8760, sc = yrs ? 1 / 8760 : 1, unit = yrs ? "anos" : "h";
+  const shortType = n => n.type === "series" ? "Série" : n.type === "parallel" ? "Paralelo" : n.type === "kofn" ? `${n.k}-de-${n.children.length}` : n.type === "standby" ? "Reserva" : n.type === "loadshare" ? "Carga compartilhada" : n.type === "cuts" ? "Cortes mínimos" : n.type;
+  // árvore de linhas: grupos (índice na ordem do motor) e componentes
+  const rows = []; let gi = 0;
+  (function walk(n, depth, parentPath) {
+    if (n.type === "block") { rows.push({ kind: "c", name: n.comp, depth, parent: parentPath }); return; }
+    let myPath = parentPath;
+    if (depth > 0) { const comps = E.compsOf(n); myPath = "g" + gi; rows.push({ kind: "g", gi: gi++, path: myPath, depth, parent: parentPath, label: `${shortType(n)} · ${comps[0]}${comps.length > 1 ? " …" : ""}`, comps }); }
+    if (n.type === "cuts" || n.type === "paths") { E.compsOf(n).forEach(c => rows.push({ kind: "c", name: c, depth: depth + 1, parent: myPath })); return; }
+    (n.children || []).forEach(c => walk(c, depth + 1, myPath));
+  })(m0.structure, 0, null);
+  const nComp = rows.filter(x => x.kind === "c").length;
+  const collapsed = new Set(nComp > 10 ? rows.filter(x => x.kind === "g").map(x => x.path) : []);
+  let hist = 1, tr = null, w0 = 0, w1 = T;
+  const run = () => { const m = clone(m0); m.n_rep = 2; m.trace = true; m.seed = (m0.seed ?? 1) + 1000 * (hist - 1); tr = E.simulate(m).trace; };
+  const host = h("div", { style: "overflow-x:auto" }), stats = h("div"), info = h("span", { class: "hint" });
+  const histIn = h("input", { type: "number", min: 1, max: 9999, step: 1, value: 1, style: "width:72px", "aria-label": "Número da história",
+    onchange: e => { hist = Math.max(1, Math.round(+e.target.value || 1)); e.target.value = hist; run(); w0 = 0; w1 = T; draw(); } });
+  const setHist = d => { hist = Math.max(1, hist + d); histIn.value = hist; run(); w0 = 0; w1 = T; draw(); };
+  const jump = dir => { const ds = tr.downs.map(x => x.t), c = (w0 === 0 && w1 === T) ? (dir > 0 ? -1 : T + 1) : (w0 + w1) / 2;
+    const t = dir > 0 ? ds.find(x => x > c + 1e-9) : [...ds].reverse().find(x => x < c - 1e-9);
+    if (t === undefined && dir > 0) { // procura nas histórias seguintes
+      for (let k = 1; k <= 300; k++) { hist++; run(); if (tr.downs.length) { histIn.value = hist; toast(`História ${hist}: a próxima com parada não planejada.`); w0 = 0; w1 = T; return jump(1); } }
+      hist -= 300; histIn.value = hist; run(); toast("Nenhuma parada não planejada nas próximas 300 histórias."); return; }
+    if (t === undefined) { toast("Não há parada não planejada antes deste trecho."); return; }
+    const seg = tlSegments(tr.sys, T).find(s => s[0] <= t + 1e-9 && s[1] > t), dur = seg ? seg[1] - seg[0] : 0;
+    const half = Math.max(T / 40, 4 * dur); w0 = Math.max(0, t - half); w1 = Math.min(T, t + half); draw(); };
+  const zoom = f => { const c = (w0 + w1) / 2, half = Math.min(T, Math.max(T / 2000, (w1 - w0) * f)) / 2;
+    w0 = c - half; w1 = c + half; if (w0 < 0) { w1 -= w0; w0 = 0; } if (w1 > T) { w0 -= w1 - T; w1 = T; } w0 = Math.max(0, w0); draw(); };
+  function draw() {
+    const vis = rows.filter(rw => { let p = rw.parent; while (p) { if (collapsed.has(p)) return false; p = rows.find(x => x.path === p).parent; } return true; });
+    const W = 1000, LW = 230, PX0 = LW + 8, PW = W - PX0 - 12, RH = 18, GAP = 7, top = 8;
+    const X = t => PX0 + (Math.min(Math.max(t, w0), w1) - w0) / (w1 - w0) * PW;
+    let y = top, svg = "", yOf = {};
+    const bar = (segs, map, yy, hh, who) => segs.filter(s => s[1] > w0 && s[0] < w1).map(s => { const [lab, col, op] = map[s[2]];
+      const x0 = X(s[0]), x1 = Math.max(X(s[1]), x0 + 0.6);
+      return `<rect x="${x0.toFixed(2)}" y="${yy}" width="${(x1 - x0).toFixed(2)}" height="${hh}" fill="${col}" fill-opacity="${op}"><title>${tlEsc(who)} · ${lab}\n${fmtAuto(s[0] * sc)} a ${fmtAuto(s[1] * sc)} ${unit} (duração ${fmtAuto((s[1] - s[0]) * sc)} ${unit})</title></rect>`; }).join("");
+    for (const rw of vis) {
+      const ind = 10 * rw.depth, lbl = rw.kind === "c" ? rw.name : rw.label;
+      if (rw.kind === "g") {
+        const open = !collapsed.has(rw.path);
+        svg += `<g class="tl-tog" data-p="${rw.path}" style="cursor:pointer"><text x="${ind}" y="${y + RH - 5}" font-size="12" fill="var(--accent)" font-weight="600">${open ? "▾" : "▸"} ${tlEsc(lbl.length > 30 ? lbl.slice(0, 29) + "…" : lbl)}</text></g>`;
+        svg += bar(tlSegments(tr.grp[rw.gi], T), TL_LVL, y + 3, RH - 6, rw.label);
+      } else {
+        svg += `<text x="${ind + 12}" y="${y + RH - 5}" font-size="12" fill="var(--ink)">${tlEsc(lbl.length > 32 ? lbl.slice(0, 31) + "…" : lbl)}</text>`;
+        svg += bar(tlSegments(tr.comp[rw.name], T), TL_STATE, y, RH, rw.name);
+      }
+      yOf[rw.kind === "c" ? "c:" + rw.name : rw.path] = y; y += RH + GAP;
+    }
+    const ySys = y + 10, SH = 24;
+    svg += `<rect x="0" y="${ySys - 8}" width="${W}" height="${SH + 16}" fill="var(--surface-2)" rx="4"/>`;
+    svg += `<text x="4" y="${ySys + SH - 7}" font-size="13" font-weight="700" fill="var(--ink)">Sistema</text>`;
+    svg += bar(tlSegments(tr.sys, T), TL_LVL, ySys, SH, "Sistema");
+    // linhas tracejadas: falha do componente que derrubou o sistema
+    for (const dn of tr.downs) { if (dn.t < w0 || dn.t > w1) continue; const x = X(dn.t);
+      const ys = dn.causes.map(n => { let rw = rows.find(q => q.kind === "c" && q.name === n), key = "c:" + n;
+        while (rw && !(key in yOf)) { const pp = rw.parent; rw = rows.find(q => q.path === pp); key = pp; } return key in yOf ? yOf[key] : null; }).filter(v => v !== null);
+      const y0 = ys.length ? Math.min(...ys) + RH : ySys - 8;
+      svg += `<line x1="${x.toFixed(2)}" y1="${y0}" x2="${x.toFixed(2)}" y2="${ySys}" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="4 3"><title>Parada não planejada em ${fmtAuto(dn.t * sc)} ${unit}${dn.causes.length ? " · causa: " + tlEsc(dn.causes.join(", ")) : ""}</title></line>`; }
+    // eixo do tempo
+    const yAx = ySys + SH + 22; svg += `<line x1="${PX0}" y1="${yAx - 12}" x2="${PX0 + PW}" y2="${yAx - 12}" stroke="var(--line-2)"/>`;
+    for (let k = 0; k <= 5; k++) { const t = w0 + (w1 - w0) * k / 5, x = X(t);
+      svg += `<line x1="${x}" y1="${yAx - 15}" x2="${x}" y2="${yAx - 9}" stroke="var(--line-2)"/><text x="${x}" y="${yAx + 4}" font-size="11" fill="var(--muted)" text-anchor="${k === 0 ? "start" : k === 5 ? "end" : "middle"}">${fmtAuto(t * sc)}</text>`; }
+    svg += `<text x="${PX0 + PW / 2}" y="${yAx + 20}" font-size="11" fill="var(--muted)" text-anchor="middle">tempo (${unit})</text>`;
+    const H = yAx + 26;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:640px;display:block;font-family:var(--f-body)" role="img" aria-label="Linha do tempo da história ${hist}">${svg}</svg>`;
+    host.querySelectorAll(".tl-tog").forEach(g => g.addEventListener("click", () => { const p = g.getAttribute("data-p"); collapsed.has(p) ? collapsed.delete(p) : collapsed.add(p); draw(); }));
+    info.textContent = `Trecho mostrado: ${fmtAuto(w0 * sc)} a ${fmtAuto(w1 * sc)} ${unit} de ${fmtAuto(T * sc)} ${unit}.`;
+    // números desta história
+    const ss = tlSegments(tr.sys, T), up = ss.filter(s => s[2] === "UP" || s[2] === "DEG"), dn = ss.filter(s => s[2] === "DOWN");
+    const upT = up.reduce((a, s) => a + s[1] - s[0], 0);
+    // funcionamento entre paradas não planejadas: do fim de uma parada ao início da seguinte
+    const ttff = tr.downs.length ? tr.downs[0].t : null, later = [];
+    for (let i = 0; i + 1 < dn.length; i++) later.push(dn[i + 1][0] - dn[i][1]);
+    const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+    const Rend = r.R_t[r.R_t.length - 1];
+    const row = (k, v, ref) => h("tr", null, h("td", null, k), h("td", { class: "num mono" }, v), h("td", { class: "num mono" }, ref));
+    stats.innerHTML = "";
+    stats.append(h("div", { class: "tbl-wrap" }, h("table", null,
+      h("thead", null, h("tr", null, h("th", null, "Grandeza"), h("th", { class: "num" }, `História ${hist}`), h("th", { class: "num" }, "Média das replicações"))),
+      h("tbody", null,
+        row("Disponibilidade no horizonte", pct(upT / T, 3), pct(r.A_mean, 3)),
+        row("Paradas não planejadas", String(tr.downs.length), fmt(r.sys_failures, 2)),
+        row("Tempo até a 1ª parada não planejada (com tudo novo)", ttff === null ? "> " + fmtAuto(T * sc) + " " + unit : fmtAuto(ttff * sc) + " " + unit,
+          (Rend > 0 ? "> " : "") + fmtAuto(r.MTTFF * sc) + " " + unit),
+        row("Funcionamento médio entre as paradas seguintes", later.length ? fmtAuto(mean(later) * sc) + " " + unit : "—", r.MTBF_op === Infinity ? "—" : fmtAuto(r.MTBF_op * sc) + " " + unit),
+        row("Duração média das paradas não planejadas", dn.length ? fmtH(mean(dn.map(s => s[1] - s[0]))) : "—", (r.sys_failures + r.sys_stops_planned) ? fmtH(r.MTTR_sys) : "—")))),
+      h("p", { class: "cap" }, "Uma história é uma amostra: a disponibilidade e o número de paradas variam de uma para outra em torno da média. Na coluna da média, o tempo até a 1ª parada é o MTTFF (área sob R(t) até o horizonte) e o funcionamento entre paradas é o MTBF do sistema. O primeiro funcionamento começa com tudo novo; os seguintes começam com componentes já envelhecidos ou ainda em reparo e, com redundância, tendem a ser mais curtos."));
+  }
+  const leg = h("div", { class: "legend" }, ...Object.values(TL_STATE).map(([l, c, o]) => h("span", null, h("i", { style: `background:${c};opacity:${o};height:10px` }), l)),
+    h("span", null, h("i", { style: "background:none;border-top:2px dashed var(--ink-2);height:0" }), "falha que derrubou o sistema"));
+  const card = h("div", { class: "chart-card", style: "margin-top:14px" },
+    h("h3", null, "Linha do tempo de uma história: como as falhas dos componentes chegam ao sistema"),
+    h("div", { class: "row", style: "align-items:center" },
+      h("label", { class: "f", style: "flex-direction:row;align-items:center;gap:6px" }, h("span", null, "História"), h("button", { class: "ghost", onclick: () => setHist(-1), "aria-label": "História anterior" }, "◀"), histIn, h("button", { class: "ghost", onclick: () => setHist(1), "aria-label": "Próxima história" }, "▶")),
+      h("button", { onclick: () => jump(-1) }, "◀ Parada anterior"), h("button", { onclick: () => jump(1) }, "Próxima parada do sistema ▶"),
+      h("button", { class: "ghost", onclick: () => zoom(0.5), title: "Ampliar o trecho" }, "＋"), h("button", { class: "ghost", onclick: () => zoom(2), title: "Reduzir o trecho" }, "－"),
+      h("button", { class: "ghost", onclick: () => { w0 = 0; w1 = T; draw(); } }, "Horizonte inteiro"), info),
+    leg, host, stats,
+    h("p", { class: "cap" }, "Cada faixa mostra o estado de um componente ao longo de uma única história simulada; a faixa de cada grupo (▸/▾ abre e fecha) e a do sistema mostram se a função é cumprida. A história 1 é a 1ª replicação da simulação, a mesma dos testes de tendência; as demais usam outras sementes. Na série, toda falha derruba o sistema; na redundância, a falha de um ramo só aparece no sistema se o outro também estiver fora. Passe o cursor sobre uma barra para ver o intervalo."));
+  run(); draw();
+  return card;
 }
 // ---------- v2.5: testes de tendência sobre a 1ª replicação ----------
 function gammaP(a, x) { // função gama incompleta regularizada inferior P(a, x)
